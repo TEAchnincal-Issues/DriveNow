@@ -17,7 +17,7 @@ CREATE TABLE [User] (
     CONSTRAINT UQ_User_National_ID UNIQUE (National_ID)
 );
 
-INSERT INTO [User] (User_ID,First_Name,Last_Name, Email,Created_At,Gender,Date_Of_Birth,Password_Hash,National_ID) VALUES
+INSERT INTO [User] (First_Name,Last_Name, Email,Created_At,Gender,Date_Of_Birth,Password_Hash,National_ID) VALUES
 ( N'Ahmed', N'Fahmy', 'ahmed.fahmy01@gmail.com', '2024-01-05 09:00:00', 'Male', '1985-01-01', 'sha256:b6bc7b58510319a151d168ba3d5aecb3ac0a9708d06dd930f37fbc89b6cdc697', '28501010100014'),
 ( N'Salma', N'Nassar', 'salma.nassar02@gmail.com', '2024-01-21 10:07:00', 'Female', '1986-04-06', 'sha256:b6bc7b58510319a151d168ba3d5aecb3ac0a9708d06dd930f37fbc89b6cdc697', '28604060200025'),
 ( N'Mohamed', N'Ragab', 'mohamed.ragab03@gmail.com', '2024-02-06 11:14:00', 'Male', '1987-07-11', 'sha256:b6bc7b58510319a151d168ba3d5aecb3ac0a9708d06dd930f37fbc89b6cdc697', '28707110300036'),
@@ -69,6 +69,93 @@ INSERT INTO [User] (User_ID,First_Name,Last_Name, Email,Created_At,Gender,Date_O
 ( N'Hany', N'Nabil', 'hany.nabil49@gmail.com', '2026-02-11 12:36:00', 'Male', '1995-01-25', 'sha256:b6bc7b58510319a151d168ba3d5aecb3ac0a9708d06dd930f37fbc89b6cdc697', '29501252200498'),
 ( N'Nour', N'Shalaby', 'nour.shalaby50@gmail.com', '2026-02-27 13:43:00', 'Female', '1996-04-03', 'sha256:b6bc7b58510319a151d168ba3d5aecb3ac0a9708d06dd930f37fbc89b6cdc697', '29604032300503');
 
+CREATE TABLE User_Phone (
+    User_ID VARCHAR(11) NOT NULL,
+    Phone_Number VARCHAR(11) NOT NULL,
+    CONSTRAINT PK_User_Phone PRIMARY KEY (User_ID, Phone_Number),
+    CONSTRAINT FK_User_Phone_User FOREIGN KEY (User_ID) REFERENCES [User](User_ID)
+);
+
+INSERT INTO User_Phone (User_ID, Phone_Number) VALUES
+('U1', '01291486229'),
+('U2', '01148785504'),
+('U2', '01107439616'),
+('U3', '01041233371'),
+('U4', '01109961517'),
+('U4', '01171868543'),
+('U5', '01111228845'),
+('U6', '01198308691'),
+('U6', '01021890079'),
+('U7', '01294385509'),
+('U8', '01018298056'),
+('U9', '01016477741'),
+('U9', '01240217617'),
+('U10', '01011359975'),
+('U10', '01566759858'),
+('U11', '01274054858'),
+('U11', '01090549862'),
+('U12', '01084538418'),
+('U12', '01276047587'),
+('U12', '01125144462'),
+('U13', '01107516626'),
+('U13', '01592171516'),
+('U14', '01010486918'),
+('U14', '01192194796'),
+('U15', '01175384403'),
+('U16', '01031700258'),
+('U16', '01500352267'),
+('U17', '01040982510'),
+('U17', '01240674150'),
+('U18', '01074891560'),
+('U19', '01246446519'),
+('U20', '01009022958'),
+('U20', '01280291192'),
+('U21', '01019627221'),
+('U22', '01052570723'),
+('U23', '01049458943'),
+('U23', '01543470853'),
+('U24', '01158886751'),
+('U25', '01117579073'),
+('U26', '01068433572'),
+('U26', '01539630464'),
+('U27', '01023172097'),
+('U28', '01067929449'),
+('U29', '01016709921'),
+('U30', '01014886422'),
+('U30', '01564632003'),
+('U31', '01067970346'),
+('U31', '01176861775'),
+('U32', '01078756620'),
+('U32', '01043867786'),
+('U33', '01183394134'),
+('U33', '01508924465'),
+('U34', '01019439501'),
+('U34', '01252215955'),
+('U35', '01152982437'),
+('U36', '01144043562'),
+('U37', '01243442462'),
+('U38', '01106926392'),
+('U38', '01126759417'),
+('U39', '01274299430'),
+('U40', '01012367936'),
+('U41', '01051518958'),
+('U41', '01098725775'),
+('U42', '01032297020'),
+('U42', '01238702723'),
+('U43', '01157683012'),
+('U43', '01119478598'),
+('U43', '01041431690'),
+('U44', '01024980048'),
+('U45', '01083347199'),
+('U45', '01077660472'),
+('U46', '01033870541'),
+('U46', '01024762406'),
+('U47', '01238364926'),
+('U48', '01024667847'),
+('U49', '01101317157'),
+('U50', '01069945687'),
+('U50', '01529222090');
+
 CREATE TABLE Owner(
 Owner_Number INT IDENTITY(1,1) NOT NULL,
 Owner_ID AS ('O' + CAST(Owner_Number AS VARCHAR(10))) PERSISTED,
@@ -82,7 +169,7 @@ Password_Hash  VARCHAR(100)  NOT NULL,
 CONSTRAINT PK_Owner PRIMARY KEY (Owner_ID)
 );
 
-INSERT INTO Owner (Owner_ID,First_Name,Last_Name,Email,City,Street, Building_No,Password_Hash) VALUES 
+INSERT INTO Owner (First_Name,Last_Name,Email,City,Street, Building_No,Password_Hash) VALUES 
 ( N'Salma', N'Badran', 'owner.salma01@rentcars-eg.com', N'Alexandria', N'Nile St', 5, 'sha256:b6bc7b58510319a151d168ba3d5aecb3ac0a9708d06dd930f37fbc89b6cdc697'),
 ( N'Omar', N'Hegazy', 'owner.omar02@rentcars-eg.com', N'Port Said', N'El-Horreya St', 8, 'sha256:b6bc7b58510319a151d168ba3d5aecb3ac0a9708d06dd930f37fbc89b6cdc697'),
 ( N'Karim', N'Ramadan', 'owner.karim03@rentcars-eg.com', N'Cairo', N'Gamal Abdel Nasser St', 11, 'sha256:b6bc7b58510319a151d168ba3d5aecb3ac0a9708d06dd930f37fbc89b6cdc697'),
@@ -135,7 +222,7 @@ INSERT INTO Owner (Owner_ID,First_Name,Last_Name,Email,City,Street, Building_No,
 ( N'Hesham', N'Shalaby', 'owner.hesham50@rentcars-eg.com', N'Port Said', N'Salah Salem St', 152, 'sha256:b6bc7b58510319a151d168ba3d5aecb3ac0a9708d06dd930f37fbc89b6cdc697');
 
 CREATE TABLE Owner_Phone(
-Owner_ID  VARCHAR(10) NOT NULL,
+Owner_ID  VARCHAR(11) NOT NULL,
 Phone_Number VARCHAR(20) NOT NULL,
 PRIMARY KEY(Owner_ID, Phone_Number),
 FOREIGN KEY (Owner_ID) REFERENCES Owner(Owner_ID)
@@ -224,7 +311,7 @@ INSERT INTO Owner_Phone (Owner_ID,Phone_Number) VALUES
 CREATE TABLE Vehicle (
     Vehicle_Number INT IDENTITY(1,1) NOT NULL,
     Vehicle_ID AS ('V' + CAST(Vehicle_Number AS VARCHAR(10))) PERSISTED,
-    owner_id       VARCHAR(10)    NOT NULL,
+    owner_id       VARCHAR(11)    NOT NULL,
     Brand          NVARCHAR(40)   NOT NULL,
     Color          NVARCHAR(30)   NOT NULL,
     Vehicle_Type   NVARCHAR(30)   NOT NULL,
@@ -238,7 +325,7 @@ CREATE TABLE Vehicle (
     CONSTRAINT CK_Vehicle_Avail CHECK (Availability IN ('Available', 'Rented', 'Maintenance'))
 );
 
-INSERT INTO Vehicle (Vehicle_ID,Owner_ID,Brand,Model,Vehicle_Type,Color,Availability,Price_Per_Day) VALUES 
+INSERT INTO Vehicle (Owner_ID,Brand,Model,Vehicle_Type,Color,Availability,Price_Per_Day) VALUES 
 ('O9', N'Chevrolet', N'Aveo', 'Car', N'White', 'Rented', 2250.00),
 ('O26', N'Honda', N'Civic', 'Car', N'Grey', 'Available', 1100.00),
 ('O6', N'Nissan', N'Sentra', 'Car', N'Dark Blue', 'Available', 1850.00),
@@ -293,20 +380,18 @@ INSERT INTO Vehicle (Vehicle_ID,Owner_ID,Brand,Model,Vehicle_Type,Color,Availabi
 CREATE TABLE BOOKING (
     Booking_Number INT IDENTITY(1,1) NOT NULL,
     Booking_ID AS ('B' + CAST(Booking_Number AS VARCHAR(10))) PERSISTED,
-    user_id          VARCHAR(10) NOT NULL,
-    vehicle_id       VARCHAR(10) NOT NULL,
+    user_id          VARCHAR(11) NOT NULL,
+    vehicle_id       VARCHAR(11) NOT NULL,
     start_datetime   DATETIME2 NOT NULL,
     end_datetime     DATETIME2 NOT NULL,
     booking_status   VARCHAR(20) NOT NULL,
     total_cost       DECIMAL(10,2),
 	CONSTRAINT PK_Booking PRIMARY KEY (Booking_ID),
-    CONSTRAINT FK_Booking_User  FOREIGN KEY
-    (user_id) REFERENCES [USER](User_id),
-    CONSTRAINT FK_Booking_Vehicle  FOREIGN KEY 
-    (vehicle_id) REFERENCES Vehicle(Vehicle_ID)
+    CONSTRAINT FK_Booking_User  FOREIGN KEY (user_id) REFERENCES [USER](User_id),
+    CONSTRAINT FK_Booking_Vehicle  FOREIGN KEY  (vehicle_id) REFERENCES Vehicle(Vehicle_ID)
 );
 
-INSERT INTO BOOKING (Booking_ID,user_id,vehicle_id,start_datetime,end_datetime,booking_status,total_cost) VALUES
+INSERT INTO BOOKING (user_id,vehicle_id,start_datetime,end_datetime,booking_status,total_cost) VALUES
 ( 'U22', 'V35', '2025-02-04 12:49:00', '2025-02-10 12:49:00', 'Completed', 5700.00),
 ( 'U19', 'V22', '2025-02-19 10:49:00', '2025-02-21 10:49:00', 'Completed', 4700.00),
 ( 'U20', 'V23', '2025-03-06 09:21:00', '2025-03-14 09:21:00', 'Completed', 13600.00),
@@ -361,7 +446,7 @@ INSERT INTO BOOKING (Booking_ID,user_id,vehicle_id,start_datetime,end_datetime,b
 CREATE TABLE Payment (
     Payment_Number INT IDENTITY(1,1) NOT NULL,
     Payment_ID AS ('P' + CAST(Payment_Number AS VARCHAR(10))) PERSISTED,
-    Booking_ID VARCHAR(10) NOT NULL,
+    Booking_ID VARCHAR(11) NOT NULL,
     amount DECIMAL(10, 2) NOT NULL 
     CHECK (amount >= 0),
     payment_date DATETIME NOT NULL 
@@ -369,11 +454,10 @@ CREATE TABLE Payment (
     payment_method VARCHAR(50) NOT NULL,
     payment_status VARCHAR(30) NOT NULL,
 	CONSTRAINT PK_Payment PRIMARY KEY (Payment_ID),
-    CONSTRAINT FK_Payment_Booking FOREIGN KEY 
-    (Booking_ID)REFERENCES Booking(Booking_ID)
+    CONSTRAINT FK_Payment_Booking FOREIGN KEY (Booking_ID)REFERENCES Booking(Booking_ID)
 );
 
-INSERT INTO Payment (Payment_ID,Booking_ID,amount,payment_date,payment_method,payment_status)VALUES  
+INSERT INTO Payment (Booking_ID,amount,payment_date,payment_method,payment_status)VALUES  
 ( 'B1', 5700.00, '2025-02-04 12:49:00', 'Cash', 'Paid'),
 ( 'B2', 4700.00, '2025-02-19 10:49:00', 'Visa', 'Paid'),
 ( 'B3', 13600.00, '2025-03-06 09:21:00', 'Wallet', 'Paid'),
@@ -428,24 +512,21 @@ INSERT INTO Payment (Payment_ID,Booking_ID,amount,payment_date,payment_method,pa
 CREATE TABLE Review (
     Review_Number INT IDENTITY(1,1) NOT NULL,
     Review_ID AS ('R' + CAST(Review_Number AS VARCHAR(10))) PERSISTED,
-    user_id      VARCHAR(10)   NOT NULL,
-    vehicle_id   VARCHAR(10)   NOT NULL,
-    booking_id   VARCHAR(10)   NOT NULL,
+    user_id      VARCHAR(11)   NOT NULL,
+    vehicle_id   VARCHAR(11)   NOT NULL,
+    booking_id   VARCHAR(11)   NOT NULL,
     rating       INT           NOT NULL,
     comment      NVARCHAR(300) NULL,
     review_date  DATE          NOT NULL,
 	CONSTRAINT PK_Review PRIMARY KEY (Review_ID),
-    CONSTRAINT FK_Review_User     FOREIGN KEY 
-    (user_id)    REFERENCES [User](User_ID),
-    CONSTRAINT FK_Review_Vehicle FOREIGN KEY 
-    (vehicle_id) REFERENCES Vehicle(Vehicle_ID),
-    CONSTRAINT FK_Review_Booking FOREIGN KEY 
-    (booking_id) REFERENCES Booking(Booking_ID),
+    CONSTRAINT FK_Review_User FOREIGN KEY (user_id) REFERENCES [User](User_ID),
+    CONSTRAINT FK_Review_Vehicle FOREIGN KEY (vehicle_id) REFERENCES Vehicle(Vehicle_ID),
+    CONSTRAINT FK_Review_Booking FOREIGN KEY (booking_id) REFERENCES Booking(Booking_ID),
     CONSTRAINT UQ_Review_Booking UNIQUE (booking_id),
     CONSTRAINT CK_Review_Rating CHECK (rating BETWEEN 1 AND 5)
 );
 
-INSERT INTO Review(Review_ID,user_id,vehicle_id,booking_id,rating,comment,review_date)VALUES
+INSERT INTO Review(user_id,vehicle_id,booking_id,rating,comment,review_date)VALUES
 ( 'U22', 'V35', 'B1', 4, N'The car was new and the price was very reasonable.', '2025-02-12'),
 ( 'U19', 'V22', 'B2', 4, N'Fast paperwork, done in half an hour.', '2025-02-26'),
 ( 'U20', 'V23', 'B3', 2, N'Fast paperwork, done in half an hour.', '2025-03-19'),
