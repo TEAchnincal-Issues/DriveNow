@@ -1,5 +1,5 @@
-CREATE DATABASE VehicleRentalDB;
-USE VehicleRentalDB;
+CREATE DATABASE VehicleRentalD;
+USE VehicleRentalD;
 
 CREATE TABLE [User] (
     User_ID        VARCHAR(10)   NOT NULL,
@@ -223,67 +223,67 @@ CREATE TABLE Vehicle (
     owner_id       VARCHAR(10)    NOT NULL,
     Brand          NVARCHAR(40)   NOT NULL,
     Color          NVARCHAR(30)   NOT NULL,
+    Vehicle_Type   NVARCHAR(30)   NOT NULL,
     Availability   VARCHAR(15)    NOT NULL,
     Price_Per_Day  DECIMAL(10, 2) NOT NULL,
     Model          NVARCHAR(40)   NOT NULL,
-    Vehicle_Type   VARCHAR(20)    NOT NULL,
-    Image_Path     VARCHAR(100)   NOT NULL,
+    Image_Path AS ('images/vehicles/' + Vehicle_ID + '.png'),
     CONSTRAINT FK_Vehicle_Owner FOREIGN KEY (Owner_ID) REFERENCES Owner(Owner_ID),
     CONSTRAINT CK_Vehicle_Price CHECK (Price_Per_Day > 0),
     CONSTRAINT CK_Vehicle_Avail CHECK (Availability IN ('Available', 'Rented', 'Maintenance'))
 );
 
-INSERT INTO Vehicle (Vehicle_ID,Owner_ID,Brand,Color,Availability,Price_Per_Day,Model,Vehicle_Type,Image_Path)VALUES
-('V001', 'O009', N'Chevrolet', N'White', 'Rented', 2250.00, N'Aveo', 'Car', 'images/cars/V001.png'),
-('V002', 'O026', N'Honda', N'Grey', 'Available', 1100.00, N'Civic', 'Car', 'images/cars/V002.png'),
-('V003', 'O006', N'Nissan', N'Dark Blue', 'Available', 1850.00, N'Sentra', 'Car', 'images/cars/V003.png'),
-('V004', 'O006', N'MG', N'Black', 'Rented', 1400.00, N'MG ZS', 'Car', 'images/cars/V004.png'),
-('V005', 'O022', N'Hyundai', N'Red', 'Available', 2200.00, N'Accent', 'Car', 'images/cars/V005.png'),
-('V006', 'O010', N'Skoda', N'Beige', 'Available', 750.00, N'Octavia', 'Car', 'images/cars/V006.png'),
-('V007', 'O014', N'Mitsubishi', N'Silver', 'Available', 2250.00, N'Attrage', 'Car', 'images/cars/V007.png'),
-('V008', 'O021', N'Fiat', N'Blue', 'Available', 2500.00, N'Tipo', 'Car', 'images/cars/V008.png'),
-('V009', 'O031', N'Peugeot', N'White', 'Available', 1150.00, N'208', 'Car', 'images/cars/V009.png'),
-('V010', 'O029', N'Kia', N'Grey', 'Available', 950.00, N'Cerato', 'Car', 'images/cars/V010.png'),
-('V011', 'O014', N'Toyota', N'Dark Blue', 'Available', 2050.00, N'Corolla', 'Car', 'images/cars/V011.png'),
-('V012', 'O019', N'Renault', N'Black', 'Maintenance', 850.00, N'Logan', 'Car', 'images/cars/V012.png'),
-('V013', 'O008', N'Suzuki', N'Red', 'Maintenance', 1850.00, N'Dzire', 'Car', 'images/cars/V013.png'),
-('V014', 'O011', N'Chery', N'Beige', 'Available', 1450.00, N'Tiggo 4', 'Car', 'images/cars/V014.png'),
-('V015', 'O004', N'BYD', N'Silver', 'Available', 1250.00, N'F3', 'Car', 'images/cars/V015.png'),
-('V016', 'O007', N'Opel', N'Blue', 'Available', 2350.00, N'Corsa', 'Car', 'images/cars/V016.png'),
-('V017', 'O024', N'Seat', N'White', 'Available', 1300.00, N'Ibiza', 'Car', 'images/cars/V017.png'),
-('V018', 'O030', N'Volkswagen', N'Grey', 'Available', 1500.00, N'Polo', 'Car', 'images/cars/V018.png'),
-('V019', 'O008', N'Ford', N'Dark Blue', 'Available', 1500.00, N'Figo', 'Car', 'images/cars/V019.png'),
-('V020', 'O033', N'Lada', N'Black', 'Available', 700.00, N'Granta', 'Car', 'images/cars/V020.png'),
-('V021', 'O001', N'Chevrolet', N'Red', 'Available', 1700.00, N'Aveo', 'Car', 'images/cars/V021.png'),
-('V022', 'O034', N'Honda', N'Beige', 'Available', 2350.00, N'Civic', 'Car', 'images/cars/V022.png'),
-('V023', 'O005', N'Nissan', N'Silver', 'Available', 1700.00, N'Sentra', 'Car', 'images/cars/V023.png'),
-('V024', 'O012', N'MG', N'Blue', 'Available', 900.00, N'MG ZS', 'Car', 'images/cars/V024.png'),
-('V025', 'O013', N'Hyundai', N'White', 'Available', 1950.00, N'Accent', 'Car', 'images/cars/V025.png'),
-('V026', 'O002', N'Skoda', N'Grey', 'Maintenance', 1200.00, N'Octavia', 'Car', 'images/cars/V026.png'),
-('V027', 'O009', N'Mitsubishi', N'Dark Blue', 'Available', 1500.00, N'Attrage', 'Car', 'images/cars/V027.png'),
-('V028', 'O002', N'Fiat', N'Black', 'Available', 1300.00, N'Tipo', 'Car', 'images/cars/V028.png'),
-('V029', 'O015', N'Peugeot', N'Red', 'Available', 2250.00, N'208', 'Car', 'images/cars/V029.png'),
-('V030', 'O012', N'Kia', N'Beige', 'Available', 1300.00, N'Cerato', 'Car', 'images/cars/V030.png'),
-('V031', 'O004', N'Toyota', N'Silver', 'Available', 2350.00, N'Corolla', 'Car', 'images/cars/V031.png'),
-('V032', 'O020', N'Renault', N'Blue', 'Available', 1050.00, N'Logan', 'Car', 'images/cars/V032.png'),
-('V033', 'O013', N'Suzuki', N'White', 'Maintenance', 1900.00, N'Dzire', 'Car', 'images/cars/V033.png'),
-('V034', 'O007', N'Chery', N'Grey', 'Available', 1050.00, N'Tiggo 4', 'Car', 'images/cars/V034.png'),
-('V035', 'O028', N'BYD', N'Dark Blue', 'Available', 950.00, N'F3', 'Car', 'images/cars/V035.png'),
-('V036', 'O017', N'Opel', N'Black', 'Available', 2550.00, N'Corsa', 'Car', 'images/cars/V036.png'),
-('V037', 'O032', N'Seat', N'Red', 'Available', 1600.00, N'Ibiza', 'Car', 'images/cars/V037.png'),
-('V038', 'O010', N'Volkswagen', N'Beige', 'Available', 2250.00, N'Polo', 'Car', 'images/cars/V038.png'),
-('V039', 'O003', N'Ford', N'Silver', 'Maintenance', 900.00, N'Figo', 'Car', 'images/cars/V039.png'),
-('V040', 'O005', N'Lada', N'Blue', 'Available', 750.00, N'Granta', 'Car', 'images/cars/V040.png'),
-('V041', 'O016', N'Chevrolet', N'White', 'Available', 2100.00, N'Aveo', 'Car', 'images/cars/V041.png'),
-('V042', 'O011', N'Honda', N'Grey', 'Available', 2350.00, N'Civic', 'Car', 'images/cars/V042.png'),
-('V043', 'O027', N'Nissan', N'Dark Blue', 'Rented', 2250.00, N'Sentra', 'Car', 'images/cars/V043.png'),
-('V044', 'O001', N'MG', N'Black', 'Available', 950.00, N'MG ZS', 'Car', 'images/cars/V044.png'),
-('V045', 'O015', N'Hyundai', N'Red', 'Available', 1900.00, N'Accent', 'Car', 'images/cars/V045.png'),
-('V046', 'O018', N'Skoda', N'Beige', 'Rented', 2300.00, N'Octavia', 'Car', 'images/cars/V046.png'),
-('V047', 'O025', N'Mitsubishi', N'Silver', 'Available', 2050.00, N'Attrage', 'Car', 'images/cars/V047.png'),
-('V048', 'O023', N'Fiat', N'Blue', 'Available', 1050.00, N'Tipo', 'Car', 'images/cars/V048.png'),
-('V049', 'O035', N'Peugeot', N'White', 'Available', 2550.00, N'208', 'Car', 'images/cars/V049.png'),
-('V050', 'O003', N'Kia', N'Grey', 'Available', 2250.00, N'Cerato', 'Car', 'images/cars/V050.png');
+INSERT INTO Vehicle (Vehicle_ID,Owner_ID,Brand,Model,Vehicle_Type,Color,Availability,Price_Per_Day) VALUES 
+('V001', 'O009', N'Chevrolet', N'Aveo', 'Car', N'White', 'Rented', 2250.00),
+('V002', 'O026', N'Honda', N'Civic', 'Car', N'Grey', 'Available', 1100.00),
+('V003', 'O006', N'Nissan', N'Sentra', 'Car', N'Dark Blue', 'Available', 1850.00),
+('V004', 'O006', N'MG', N'MG ZS', 'Car', N'Black', 'Rented', 1400.00),
+('V005', 'O022', N'Hyundai', N'Accent', 'Car', N'Red', 'Available', 2200.00),
+('V006', 'O010', N'Skoda', N'Octavia', 'Car', N'Beige', 'Available', 750.00),
+('V007', 'O014', N'Mitsubishi', N'Attrage', 'Car', N'Silver', 'Available', 2250.00),
+('V008', 'O021', N'Fiat', N'Tipo', 'Car', N'Blue', 'Available', 2500.00),
+('V009', 'O031', N'Peugeot', N'208', 'Car', N'White', 'Available', 1150.00),
+('V010', 'O029', N'Kia', N'Cerato', 'Car', N'Grey', 'Available', 950.00),
+('V011', 'O014', N'Toyota', N'Corolla', 'Car', N'Dark Blue', 'Available', 2050.00),
+('V012', 'O019', N'Renault', N'Logan', 'Car', N'Black', 'Maintenance', 850.00),
+('V013', 'O008', N'Suzuki', N'Dzire', 'Car', N'Red', 'Maintenance', 1850.00),
+('V014', 'O011', N'Chery', N'Tiggo 4', 'Car', N'Beige', 'Available', 1450.00),
+('V015', 'O004', N'BYD', N'F3', 'Car', N'Silver', 'Available', 1250.00),
+('V016', 'O007', N'Opel', N'Corsa', 'Car', N'Blue', 'Available', 2350.00),
+('V017', 'O024', N'Seat', N'Ibiza', 'Car', N'White', 'Available', 1300.00),
+('V018', 'O030', N'Volkswagen', N'Polo', 'Car', N'Grey', 'Available', 1500.00),
+('V019', 'O008', N'Ford', N'Figo', 'Car', N'Dark Blue', 'Available', 1500.00),
+('V020', 'O033', N'Lada', N'Granta', 'Car', N'Black', 'Available', 700.00),
+('V021', 'O001', N'Chevrolet', N'Aveo', 'Car', N'Red', 'Available', 1700.00),
+('V022', 'O034', N'Honda', N'Civic', 'Car', N'Beige', 'Available', 2350.00),
+('V023', 'O005', N'Nissan', N'Sentra', 'Car', N'Silver', 'Available', 1700.00),
+('V024', 'O012', N'MG', N'MG ZS', 'Car', N'Blue', 'Available', 900.00),
+('V025', 'O013', N'Hyundai', N'Accent', 'Car', N'White', 'Available', 1950.00),
+('V026', 'O002', N'Skoda', N'Octavia', 'Car', N'Grey', 'Maintenance', 1200.00),
+('V027', 'O009', N'Mitsubishi', N'Attrage', 'Car', N'Dark Blue', 'Available', 1500.00),
+('V028', 'O002', N'Fiat', N'Tipo', 'Car', N'Black', 'Available', 1300.00),
+('V029', 'O015', N'Peugeot', N'208', 'Car', N'Red', 'Available', 2250.00),
+('V030', 'O012', N'Kia', N'Cerato', 'Car', N'Beige', 'Available', 1300.00),
+('V031', 'O004', N'Toyota', N'Corolla', 'Car', N'Silver', 'Available', 2350.00),
+('V032', 'O020', N'Renault', N'Logan', 'Car', N'Blue', 'Available', 1050.00),
+('V033', 'O013', N'Suzuki', N'Dzire', 'Car', N'White', 'Maintenance', 1900.00),
+('V034', 'O007', N'Chery', N'Tiggo 4', 'Car', N'Grey', 'Available', 1050.00),
+('V035', 'O028', N'BYD', N'F3', 'Car', N'Dark Blue', 'Available', 950.00),
+('V036', 'O017', N'Opel', N'Corsa', 'Car', N'Black', 'Available', 2550.00),
+('V037', 'O032', N'Seat', N'Ibiza', 'Car', N'Red', 'Available', 1600.00),
+('V038', 'O010', N'Volkswagen', N'Polo', 'Car', N'Beige', 'Available', 2250.00),
+('V039', 'O003', N'Ford', N'Figo', 'Car', N'Silver', 'Maintenance', 900.00),
+('V040', 'O005', N'Lada', N'Granta', 'Car', N'Blue', 'Available', 750.00),
+('V041', 'O016', N'Chevrolet', N'Aveo', 'Car', N'White', 'Available', 2100.00),
+('V042', 'O011', N'Honda', N'Civic', 'Car', N'Grey', 'Available', 2350.00),
+('V043', 'O027', N'Nissan', N'Sentra', 'Car', N'Dark Blue', 'Rented', 2250.00),
+('V044', 'O001', N'MG', N'MG ZS', 'Car', N'Black', 'Available', 950.00),
+('V045', 'O015', N'Hyundai', N'Accent', 'Car', N'Red', 'Available', 1900.00),
+('V046', 'O018', N'Skoda', N'Octavia', 'Car', N'Beige', 'Rented', 2300.00),
+('V047', 'O025', N'Mitsubishi', N'Attrage', 'Car', N'Silver', 'Available', 2050.00),
+('V048', 'O023', N'Fiat', N'Tipo', 'Car', N'Blue', 'Available', 1050.00),
+('V049', 'O035', N'Peugeot', N'208', 'Car', N'White', 'Available', 2550.00),
+('V050', 'O003', N'Kia', N'Cerato', 'Car', N'Grey', 'Available', 2250.00);
 
 CREATE TABLE BOOKING (
     Booking_ID       VARCHAR(10) PRIMARY KEY,
@@ -478,4 +478,149 @@ INSERT INTO Review(Review_ID,user_id,vehicle_id,booking_id,rating,comment,review
 ('R041', 'U011', 'V050', 'B045', 5, N'Pickup was half an hour late, otherwise all good.', '2026-11-18'),
 ('R042', 'U048', 'V018', 'B046', 5, N'The car was acceptable, but fuel consumption is a bit high.', '2026-11-30');
 
+-- Payment summary by method
+SELECT payment_method ,COUNT(*) 
+AS Number_of_Payments,SUM(amount) AS Total_Amount
+FROM Payment 
+GROUP BY payment_method;
 
+--Owner Public View
+GO
+CREATE VIEW Owner_Public_View AS SELECT
+Owner_ID,First_Name,Last_Name,Email,City,
+Street,Building_No FROM Owner;
+GO
+
+-- Vehicles never booked
+SELECT v.Vehicle_ID,v.Owner_ID,v.Brand,
+v.Model,v.Color,v.Price_Per_Day,v.Availability
+FROM Vehicle v LEFT JOIN BOOKING b
+ON v.Vehicle_ID = b.vehicle_id
+WHERE b.Booking_ID IS NULL;
+
+-- Booking summary view
+GO 
+CREATE OR ALTER VIEW vw_Booking_Summary
+AS SELECT b.Booking_ID,b.user_id,
+    u.First_Name + ' ' + u.Last_Name AS Customer_Name,
+    u.Email, b.vehicle_id,v.Brand,
+    v.Model,b.start_datetime,b.end_datetime,
+    b.booking_status,b.total_cost
+FROM BOOKING b INNER JOIN [User] u
+ON b.user_id = u.User_ID
+INNER JOIN Vehicle v
+ON b.vehicle_id = v.Vehicle_ID;
+GO
+
+-- View data
+SELECT * FROM vw_Booking_Summary;
+
+-- Rank customer bookings
+SELECT b.user_id,u.First_Name + ' ' + u.Last_Name AS Customer_Name,
+    b.Booking_ID,b.vehicle_id,v.Brand,
+    v.Model,b.start_datetime,b.end_datetime,
+    b.booking_status,b.total_cost,
+    ROW_NUMBER() OVER (
+        PARTITION BY b.user_id
+        ORDER BY b.start_datetime ASC, b.Booking_ID ASC
+    ) AS Booking_Rank
+FROM BOOKING b
+INNER JOIN [User] u
+    ON b.user_id = u.User_ID
+INNER JOIN Vehicle v
+    ON b.vehicle_id = v.Vehicle_ID
+ORDER BY b.user_id, Booking_Rank;
+
+--Booking Details
+select b.Booking_id,u.First_Name+' '+u.Last_Name As Customer_Name,
+v.Brand,V.Model,b.start_datetime,b.end_datetime,
+b.booking_status,b.total_cost
+from BOOKING b
+inner join [User] u on b.user_id=u.User_ID
+inner join Vehicle v on b.vehicle_id=v.Vehicle_ID;
+
+--Vehicle Rating Analysis
+select v.Vehicle_ID,v.Brand,v.Model,
+AVG(CAST(r.rating as Decimal(4,2)))
+as Avg_Rating,
+Count(*)as Review_Count
+From Vehicle v
+inner join Review r on v.Vehicle_ID=r.vehicle_id
+Group by v.Vehicle_ID,v.Brand,v.Model
+order By Avg_Rating desc;
+
+--Unified Users Report
+select User_ID as id ,First_Name,Last_Name,Email,'User' as Account_Type
+from [User]
+union all
+select Owner_ID,First_Name,Last_Name,Email,'Owner' 
+from Owner order by Account_type ,ID;
+
+--Available Vehicles
+select Vehicle_ID,Brand,Model,Color,Price_Per_Day
+from Vehicle
+where
+Availability='Available'
+order  by Price_Per_Day ASC;
+
+--booking Status Classification
+select Booking_ID,user_id,vehicle_id,total_cost,
+case booking_status
+	when 'Completed' then 'Finished'
+	when 'Confirmed' then 'Active'
+	when 'Cancelled' then 'Cancelled'
+	else 'Unknown'
+end as Booking_State
+from BOOKING;
+
+-- Payment Details View — VIEW + JOIN
+GO
+CREATE VIEW Payment_Details_View AS
+SELECT p.Payment_ID,p.booking_id,b.user_id,b.vehicle_id,p.amount,b.total_cost,
+    p.payment_date,p.payment_method,p.payment_status,b.booking_status
+FROM Payment p
+INNER JOIN Booking b
+    ON p.Booking_ID = b.Booking_ID;
+GO
+
+SELECT * FROM Payment_Details_View;
+
+-- Above Average Ratings — SUBQUERY + AVG
+SELECT Review_ID,user_id,vehicle_id,
+    booking_id,rating,comment,review_date
+FROM Review
+WHERE rating > (
+    SELECT AVG(rating)
+    FROM Review
+);
+
+
+-- Vehicle Rental Duration — DATEDIFF + ORDER BY
+SELECT Booking_ID,user_id,vehicle_id,start_datetime,
+    end_datetime,DATEDIFF(DAY, start_datetime, end_datetime) AS Rental_Duration_Days,
+    booking_status,total_cost
+FROM Booking
+ORDER BY Rental_Duration_Days DESC;
+
+--Owner Vehicle Statistics
+SELECT Owner.Owner_ID , COUNT(Vehicle_ID) AS Vehicle_count
+FROM Vehicle
+JOIN Owner
+ON Vehicle.Owner_ID = Owner.Owner_ID
+GROUP BY Owner.Owner_ID
+HAVING COUNT(Vehicle_ID)>1;
+
+--Monthly Revenue Analysis
+SELECT MONTH(payment_date) AS Payment_Month,
+       YEAR(payment_date) AS Payment_Year,
+       SUM(amount) AS Monthly_Revenue
+FROM Payment
+GROUP BY MONTH(payment_date), YEAR(payment_date);
+
+--Customer Review Analysis
+SELECT [User].User_ID , COUNT(Review_ID) AS Review_count
+FROM Review
+JOIN [User]
+ON Review.user_id = [User].User_ID
+GROUP BY [User].User_ID
+HAVING COUNT(Review_ID)>1;
