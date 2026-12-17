@@ -318,7 +318,7 @@ CREATE TABLE Vehicle (
     Availability   VARCHAR(15)    NOT NULL,
     Price_Per_Day  DECIMAL(10, 2) NOT NULL,
     Model          NVARCHAR(40)   NOT NULL,
-    Image_Path AS ('images/vehicles/' + Vehicle_ID + '.png'),
+    Image_Path AS ('images/vehicles/V' + CAST(Vehicle_Number AS VARCHAR(10)) + '.png'),
 	CONSTRAINT PK_Vehicle PRIMARY KEY (Vehicle_ID),
     CONSTRAINT FK_Vehicle_Owner FOREIGN KEY (Owner_ID) REFERENCES Owner(Owner_ID),
     CONSTRAINT CK_Vehicle_Price CHECK (Price_Per_Day > 0),
