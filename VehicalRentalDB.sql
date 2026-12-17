@@ -1,5 +1,5 @@
-CREATE DATABASE VehicleRentalD;
-USE VehicleRentalD;
+CREATE DATABASE VehicleRentalDB;
+USE VehicleRentalDB;
 
 CREATE TABLE [User] (
     User_Number INT IDENTITY(1,1) NOT NULL,
