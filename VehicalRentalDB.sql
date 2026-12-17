@@ -2,7 +2,8 @@ CREATE DATABASE VehicleRentalD;
 USE VehicleRentalD;
 
 CREATE TABLE [User] (
-    User_ID        VARCHAR(10)   NOT NULL,
+    User_Number INT IDENTITY(1,1) NOT NULL,
+    User_ID AS ('U' + CAST(User_Number AS VARCHAR(10))) PERSISTED,
     First_Name     NVARCHAR(50)  NOT NULL,
     Last_Name      NVARCHAR(50)  NOT NULL,
     Email          VARCHAR(100)  NOT NULL,
@@ -69,14 +70,16 @@ INSERT INTO [User] (User_ID,First_Name,Last_Name, Email,Created_At,Gender,Date_O
 ('U050', N'Nour', N'Shalaby', 'nour.shalaby50@gmail.com', '2026-02-27 13:43:00', 'Female', '1996-04-03', 'sha256:b6bc7b58510319a151d168ba3d5aecb3ac0a9708d06dd930f37fbc89b6cdc697', '29604032300503');
 
 CREATE TABLE Owner(
-Owner_ID  VARCHAR(10) PRIMARY KEY,
+Owner_Number INT IDENTITY(1,1) NOT NULL,
+Owner_ID AS ('O' + CAST(Owner_Number AS VARCHAR(10))) PERSISTED,
 First_Name VARCHAR(50) NOT NULL,
 Last_Name VARCHAR(50) NOT NULL,
 Email VARCHAR(100) NOT NULL UNIQUE,
 City VARCHAR(20) NULL,
 Street VARCHAR(100) NULL,
 Building_No INT NULL,
-Password_Hash  VARCHAR(100)  NOT NULL
+Password_Hash  VARCHAR(100)  NOT NULL,
+CONSTRAINT PK_Owner PRIMARY KEY (Owner_ID)
 );
 
 INSERT INTO Owner (Owner_ID,First_Name,Last_Name,Email,City,Street, Building_No,Password_Hash) VALUES 
@@ -219,7 +222,8 @@ INSERT INTO Owner_Phone (Owner_ID,Phone_Number) VALUES
 ('O050', '01589981497');
 
 CREATE TABLE Vehicle (
-    Vehicle_ID     VARCHAR(10)    NOT NULL PRIMARY KEY,
+    Vehicle_Number INT IDENTITY(1,1) NOT NULL,
+    Vehicle_ID AS ('V' + CAST(Vehicle_Number AS VARCHAR(10))) PERSISTED,
     owner_id       VARCHAR(10)    NOT NULL,
     Brand          NVARCHAR(40)   NOT NULL,
     Color          NVARCHAR(30)   NOT NULL,
@@ -228,6 +232,7 @@ CREATE TABLE Vehicle (
     Price_Per_Day  DECIMAL(10, 2) NOT NULL,
     Model          NVARCHAR(40)   NOT NULL,
     Image_Path AS ('images/vehicles/' + Vehicle_ID + '.png'),
+	CONSTRAINT PK_Vehicle PRIMARY KEY (Vehicle_ID),
     CONSTRAINT FK_Vehicle_Owner FOREIGN KEY (Owner_ID) REFERENCES Owner(Owner_ID),
     CONSTRAINT CK_Vehicle_Price CHECK (Price_Per_Day > 0),
     CONSTRAINT CK_Vehicle_Avail CHECK (Availability IN ('Available', 'Rented', 'Maintenance'))
@@ -286,13 +291,15 @@ INSERT INTO Vehicle (Vehicle_ID,Owner_ID,Brand,Model,Vehicle_Type,Color,Availabi
 ('V050', 'O003', N'Kia', N'Cerato', 'Car', N'Grey', 'Available', 2250.00);
 
 CREATE TABLE BOOKING (
-    Booking_ID       VARCHAR(10) PRIMARY KEY,
+    Booking_Number INT IDENTITY(1,1) NOT NULL,
+    Booking_ID AS ('B' + CAST(Booking_Number AS VARCHAR(10))) PERSISTED,
     user_id          VARCHAR(10) NOT NULL,
     vehicle_id       VARCHAR(10) NOT NULL,
     start_datetime   DATETIME2 NOT NULL,
     end_datetime     DATETIME2 NOT NULL,
     booking_status   VARCHAR(20) NOT NULL,
     total_cost       DECIMAL(10,2),
+	CONSTRAINT PK_Booking PRIMARY KEY (Booking_ID),
     CONSTRAINT FK_Booking_User  FOREIGN KEY
     (user_id) REFERENCES [USER](User_id),
     CONSTRAINT FK_Booking_Vehicle  FOREIGN KEY 
@@ -352,7 +359,8 @@ INSERT INTO BOOKING (Booking_ID,user_id,vehicle_id,start_datetime,end_datetime,b
 ('B050', 'U038', 'V004', '2027-01-19 15:07:00', '2027-01-21 15:07:00', 'Confirmed', 2800.00);
 
 CREATE TABLE Payment (
-    Payment_ID VARCHAR(10) PRIMARY KEY,
+    Payment_Number INT IDENTITY(1,1) NOT NULL,
+    Payment_ID AS ('P' + CAST(Payment_Number AS VARCHAR(10))) PERSISTED,
     Booking_ID VARCHAR(10) NOT NULL,
     amount DECIMAL(10, 2) NOT NULL 
     CHECK (amount >= 0),
@@ -360,6 +368,7 @@ CREATE TABLE Payment (
     DEFAULT CURRENT_TIMESTAMP,
     payment_method VARCHAR(50) NOT NULL,
     payment_status VARCHAR(30) NOT NULL,
+	CONSTRAINT PK_Payment PRIMARY KEY (Payment_ID),
     CONSTRAINT FK_Payment_Booking FOREIGN KEY 
     (Booking_ID)REFERENCES Booking(Booking_ID)
 );
@@ -417,13 +426,15 @@ INSERT INTO Payment (Payment_ID,Booking_ID,amount,payment_date,payment_method,pa
 ('P050', 'B050', 2800.00, '2027-01-19 15:07:00', 'Visa', 'Pending');
 
 CREATE TABLE Review (
-    Review_ID    VARCHAR(10)  Primary Key  NOT NULL,
+    Review_Number INT IDENTITY(1,1) NOT NULL,
+    Review_ID AS ('R' + CAST(Review_Number AS VARCHAR(10))) PERSISTED,
     user_id      VARCHAR(10)   NOT NULL,
     vehicle_id   VARCHAR(10)   NOT NULL,
     booking_id   VARCHAR(10)   NOT NULL,
     rating       INT           NOT NULL,
     comment      NVARCHAR(300) NULL,
     review_date  DATE          NOT NULL,
+	CONSTRAINT PK_Review PRIMARY KEY (Review_ID),
     CONSTRAINT FK_Review_User     FOREIGN KEY 
     (user_id)    REFERENCES [User](User_ID),
     CONSTRAINT FK_Review_Vehicle FOREIGN KEY 
