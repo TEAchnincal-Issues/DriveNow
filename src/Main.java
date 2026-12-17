@@ -2,8 +2,7 @@ import db.DBConnection;
 import ui.App;
 import ui.screens.LoginPanel;
 
-import javax.swing.UIManager;
-import javax.swing.SwingUtilities;
+import javax.swing.*;
 import java.sql.Connection;
 
 public class Main {
