@@ -6,6 +6,8 @@ import ui.Theme;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.io.File;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -26,12 +28,192 @@ public class OwnerVehiclesPanel extends JPanel {
 
         setLayout(new BorderLayout());
         setBackground(Theme.BACKGROUND);
-        setBorder(new EmptyBorder(22, 26, 22, 26));
 
-        add(buildHeader(), BorderLayout.NORTH);
-        add(buildContentCard(), BorderLayout.CENTER);
+        add(buildTopBar(), BorderLayout.NORTH);
+        add(buildSidebar(), BorderLayout.WEST);
+        add(buildContentArea(), BorderLayout.CENTER);
 
         loadVehicles();
+    }
+
+    private JPanel buildTopBar() {
+        JPanel topBar = new JPanel(new BorderLayout());
+        topBar.setBackground(Theme.NAVY);
+        topBar.setPreferredSize(new Dimension(0, 70));
+        topBar.setBorder(new EmptyBorder(0, 20, 0, 20));
+
+        JPanel brandBox = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        brandBox.setOpaque(false);
+        brandBox.setBorder(new EmptyBorder(18, 0, 0, 0));
+
+        JLabel logo = loadIconLabel("images/icons/car.png", 26, 20);
+        JLabel wordmark = new JLabel("DriveNow");
+        wordmark.setFont(new Font(Theme.FAMILY, Font.BOLD, 21));
+        wordmark.setForeground(Color.WHITE);
+
+        brandBox.add(logo);
+        brandBox.add(wordmark);
+
+        JPanel rightBox = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        rightBox.setOpaque(false);
+        rightBox.setBorder(new EmptyBorder(18, 0, 0, 0));
+
+        JButton avatarBtn = createCircleIconButton("images/icons/person.png", 34);
+        avatarBtn.setToolTipText("Account / Sign out");
+        avatarBtn.addActionListener(e -> App.open(new LoginPanel(conn, "")));
+        rightBox.add(avatarBtn);
+
+        topBar.add(brandBox, BorderLayout.WEST);
+        topBar.add(rightBox, BorderLayout.EAST);
+        return topBar;
+    }
+
+    private JPanel buildSidebar() {
+        JPanel sidebar = new JPanel(new BorderLayout());
+        sidebar.setBackground(Theme.NAVY);
+        sidebar.setPreferredSize(new Dimension(220, 0));
+        sidebar.setBorder(new EmptyBorder(18, 12, 18, 12));
+
+        JPanel navGroup = new JPanel();
+        navGroup.setLayout(new BoxLayout(navGroup, BoxLayout.Y_AXIS));
+        navGroup.setOpaque(false);
+
+        JLabel menuLabel = new JLabel("MENU");
+        menuLabel.setFont(new Font(Theme.FAMILY, Font.BOLD, 10));
+        menuLabel.setForeground(new Color(0x7A8DA0));
+        menuLabel.setBorder(new EmptyBorder(0, 10, 10, 0));
+        menuLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        navGroup.add(menuLabel);
+
+        navGroup.add(createNavItem("Owner Profile", "images/icons/person.png", false,
+                () -> App.open(new OwnerDashboardPanel(conn, userId))));
+        navGroup.add(Box.createVerticalStrut(8));
+        navGroup.add(createNavItem("Manage Vehicles", "images/icons/car.png", true,
+                () -> App.open(new OwnerVehiclesPanel(conn, userId))));
+        navGroup.add(Box.createVerticalStrut(8));
+        navGroup.add(createNavItem("Booking Requests", "images/icons/card.png", false,
+                () -> App.open(new BookingRequestsPanel(conn, userId))));
+
+        sidebar.add(navGroup, BorderLayout.NORTH);
+        sidebar.add(buildUserBlock(), BorderLayout.SOUTH);
+        return sidebar;
+    }
+
+    private JPanel createNavItem(String text, String iconPath, boolean selected, Runnable onClick) {
+        JPanel item = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0)) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                if (selected) {
+                    Graphics2D g2 = (Graphics2D) g.create();
+                    g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                    g2.setColor(Theme.SELECTED);
+                    g2.fillRoundRect(0, 0, getWidth(), getHeight(), 12, 12);
+                    g2.dispose();
+                }
+                super.paintComponent(g);
+            }
+        };
+        item.setOpaque(false);
+        item.setPreferredSize(new Dimension(196, 46));
+        item.setMaximumSize(new Dimension(196, 46));
+        item.setBorder(new EmptyBorder(12, 14, 12, 14));
+        item.setAlignmentX(Component.LEFT_ALIGNMENT);
+        item.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+
+        JLabel icon = loadIconLabel(iconPath, 16, 16);
+        JLabel label = new JLabel(text);
+        label.setFont(new Font(Theme.FAMILY, selected ? Font.BOLD : Font.PLAIN, 14));
+        label.setForeground(selected ? Color.WHITE : new Color(0xD6E0EC));
+
+        item.add(icon);
+        item.add(label);
+
+        item.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                onClick.run();
+            }
+        });
+        return item;
+    }
+
+    private JPanel buildUserBlock() {
+        JPanel userBlock = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        userBlock.setOpaque(false);
+        userBlock.setBorder(new EmptyBorder(8, 4, 4, 4));
+
+        String displayName = fetchOwnerName();
+        String initials = computeInitials(displayName);
+
+        JLabel avatar = new JLabel(initials, SwingConstants.CENTER) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(new Color(0x1E3554));
+                g2.fillOval(0, 0, getWidth(), getHeight());
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        avatar.setPreferredSize(new Dimension(32, 32));
+        avatar.setFont(new Font(Theme.FAMILY, Font.BOLD, 11));
+        avatar.setForeground(Color.WHITE);
+
+        JPanel textCol = new JPanel();
+        textCol.setLayout(new BoxLayout(textCol, BoxLayout.Y_AXIS));
+        textCol.setOpaque(false);
+
+        JLabel nameLabel = new JLabel(displayName);
+        nameLabel.setFont(new Font(Theme.FAMILY, Font.BOLD, 13));
+        nameLabel.setForeground(Color.WHITE);
+
+        JLabel roleLabel = new JLabel("Owner account");
+        roleLabel.setFont(new Font(Theme.FAMILY, Font.PLAIN, 11));
+        roleLabel.setForeground(new Color(0x7A8DA0));
+
+        textCol.add(nameLabel);
+        textCol.add(roleLabel);
+
+        userBlock.add(avatar);
+        userBlock.add(textCol);
+        return userBlock;
+    }
+
+    private String fetchOwnerName() {
+        String fallback = (userId != null && !userId.trim().isEmpty()) ? userId : "Owner";
+        if (conn == null || userId == null || userId.trim().isEmpty()) {
+            return fallback;
+        }
+        String sql = "SELECT First_Name, Last_Name FROM Owner WHERE Owner_ID = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getString("First_Name") + " " + rs.getString("Last_Name");
+                }
+            }
+        } catch (SQLException ignored) {
+        }
+        return fallback;
+    }
+
+    private String computeInitials(String name) {
+        String[] parts = name.trim().split("\\s+");
+        if (parts.length >= 2) {
+            return ("" + parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
+        }
+        return name.isEmpty() ? "O" : name.substring(0, 1).toUpperCase();
+    }
+
+    private JPanel buildContentArea() {
+        JPanel content = new JPanel(new BorderLayout());
+        content.setBackground(Theme.BACKGROUND);
+        content.setBorder(new EmptyBorder(22, 26, 22, 26));
+
+        content.add(buildHeader(), BorderLayout.NORTH);
+        content.add(buildContentCard(), BorderLayout.CENTER);
+        return content;
     }
 
     private JPanel buildHeader() {
@@ -43,29 +225,31 @@ public class OwnerVehiclesPanel extends JPanel {
         titleBox.setLayout(new BoxLayout(titleBox, BoxLayout.Y_AXIS));
         titleBox.setOpaque(false);
 
+        JPanel titleRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        titleRow.setOpaque(false);
+        titleRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JLabel titleIcon = loadIconLabel("images/icons/car-navy.png", 24, 18);
         JLabel title = new JLabel("Manage Vehicles");
         title.setFont(new Font(Theme.FAMILY, Font.BOLD, 24));
         title.setForeground(Theme.NAVY);
+
+        titleRow.add(titleIcon);
+        titleRow.add(title);
 
         JLabel subtitle = new JLabel("The cars you rent out, and what they cost.");
         subtitle.setFont(new Font(Theme.FAMILY, Font.PLAIN, 13));
         subtitle.setForeground(Theme.SUBTITLE);
         subtitle.setBorder(new EmptyBorder(4, 0, 0, 0));
+        subtitle.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        titleBox.add(title);
+        titleBox.add(titleRow);
         titleBox.add(subtitle);
 
-        JButton addBtn = new JButton("Add vehicle");
-        addBtn.setFont(new Font(Theme.FAMILY, Font.BOLD, 13));
-        addBtn.setForeground(Color.WHITE);
-        addBtn.setBackground(Theme.NAVY);
-        addBtn.setFocusPainted(false);
-        addBtn.setPreferredSize(new Dimension(130, 34));
-        addBtn.setBorder(BorderFactory.createEmptyBorder());
-        addBtn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        JButton addBtn = createPrimaryButton("Add vehicle", 130, 34);
         addBtn.addActionListener(e -> App.open(new AddVehiclePanel(conn, userId)));
 
-        JPanel btnWrapper = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        JPanel btnWrapper = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 4));
         btnWrapper.setOpaque(false);
         btnWrapper.add(addBtn);
 
@@ -76,12 +260,9 @@ public class OwnerVehiclesPanel extends JPanel {
     }
 
     private JPanel buildContentCard() {
-        JPanel card = new JPanel(new BorderLayout());
-        card.setBackground(Color.WHITE);
-        card.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(Theme.CARD_BORDER, 1, true),
-                new EmptyBorder(16, 20, 16, 20)
-        ));
+        JPanel card = createRoundedPanel(Color.WHITE, Theme.CARD_BORDER, 14);
+        card.setLayout(new BorderLayout());
+        card.setBorder(new EmptyBorder(16, 20, 16, 20));
 
         JPanel tableHeader = new JPanel(new GridBagLayout());
         tableHeader.setOpaque(false);
@@ -153,18 +334,22 @@ public class OwnerVehiclesPanel extends JPanel {
     private List<VehicleRow> fetchVehicles() {
         List<VehicleRow> list = new ArrayList<>();
         if (conn == null) {
-            list.add(new VehicleRow("V001", "Toyota", "Corolla", "White", 50, "Available", 12, "images/cars/V011.png"));
-            list.add(new VehicleRow("V002", "BMW", "320i", "Red", 80, "Rented", 8, "images/cars/V005.png"));
-            list.add(new VehicleRow("V003", "Mercedes", "C-Class", "Silver", 90, "Available", 5, "images/cars/V007.png"));
+            list.add(new VehicleRow("V011", "Toyota", "Corolla", "White", 50, "Available", 12, "images/cars/V011.png"));
+            list.add(new VehicleRow("V005", "BMW", "320i", "Red", 80, "Rented", 8, "images/cars/V005.png"));
+            list.add(new VehicleRow("V007", "Mercedes", "C-Class", "Silver", 90, "Available", 5, "images/cars/V007.png"));
             return list;
         }
 
-        String sql = "SELECT v.Vehicle_ID, v.Brand, v.Model, v.Color, v.Price_Per_Day, v.Availability, v.Image_Path, "
-                + "COUNT(b.Booking_ID) AS booking_count "
+        boolean hasImagePath = columnExists("Vehicle", "Image_Path");
+        String imageSelect = hasImagePath ? "v.Image_Path" : "'' AS Image_Path";
+        String imageGroup = hasImagePath ? ", v.Image_Path" : "";
+
+        String sql = "SELECT v.Vehicle_ID, v.Brand, v.Model, v.Color, v.Price_Per_Day, v.Availability, "
+                + imageSelect + ", COUNT(b.Booking_ID) AS booking_count "
                 + "FROM Vehicle v "
                 + "LEFT JOIN BOOKING b ON v.Vehicle_ID = b.vehicle_id "
                 + "WHERE v.owner_id = ? "
-                + "GROUP BY v.Vehicle_ID, v.Brand, v.Model, v.Color, v.Price_Per_Day, v.Availability, v.Image_Path "
+                + "GROUP BY v.Vehicle_ID, v.Brand, v.Model, v.Color, v.Price_Per_Day, v.Availability" + imageGroup + " "
                 + "ORDER BY v.Vehicle_ID";
 
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -194,13 +379,23 @@ public class OwnerVehiclesPanel extends JPanel {
         return list;
     }
 
+    private boolean columnExists(String tableName, String columnName) {
+        String sql = "SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = ? AND COLUMN_NAME = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, tableName);
+            ps.setString(2, columnName);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException ex) {
+            return false;
+        }
+    }
+
     private JPanel buildVehicleRow(VehicleRow v) {
-        JPanel row = new JPanel(new GridBagLayout());
-        row.setBackground(Color.WHITE);
-        row.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(Theme.CARD_BORDER, 1, true),
-                new EmptyBorder(14, 14, 14, 14)
-        ));
+        JPanel row = createRoundedPanel(Color.WHITE, Theme.CARD_BORDER, 12);
+        row.setLayout(new GridBagLayout());
+        row.setBorder(new EmptyBorder(14, 14, 14, 14));
         row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 84));
 
         GridBagConstraints gbc = new GridBagConstraints();
@@ -208,11 +403,10 @@ public class OwnerVehiclesPanel extends JPanel {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.anchor = GridBagConstraints.CENTER;
 
-        // Vehicle info (Image + Brand Model + Price)
         JPanel infoPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 14, 0));
         infoPanel.setOpaque(false);
 
-        JLabel imgLabel = createThumbnail(v.imagePath);
+        JLabel imgLabel = createThumbnail(v.imagePath, v.vehicleId);
         infoPanel.add(imgLabel);
 
         JPanel textCol = new JPanel();
@@ -236,7 +430,6 @@ public class OwnerVehiclesPanel extends JPanel {
         gbc.weightx = 0.50;
         row.add(infoPanel, gbc);
 
-        // Status badge
         JPanel statusWrap = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         statusWrap.setOpaque(false);
         statusWrap.add(createStatusBadge(v.availability));
@@ -244,7 +437,6 @@ public class OwnerVehiclesPanel extends JPanel {
         gbc.weightx = 0.16;
         row.add(statusWrap, gbc);
 
-        // Bookings count
         JLabel bookingsLabel = new JLabel(v.bookings + (v.bookings == 1 ? " booking" : " bookings"));
         bookingsLabel.setFont(new Font(Theme.FAMILY, Font.PLAIN, 13));
         bookingsLabel.setForeground(Theme.SUBTITLE);
@@ -252,11 +444,10 @@ public class OwnerVehiclesPanel extends JPanel {
         gbc.weightx = 0.16;
         row.add(bookingsLabel, gbc);
 
-        // Action buttons
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         actions.setOpaque(false);
 
-        JButton editBtn = createActionButton("Edit", Theme.NAVY);
+        JButton editBtn = createOutlinedButton("Edit", Theme.NAVY, 72, 34);
         editBtn.addActionListener(e -> App.open(new AddVehiclePanel(
                 conn,
                 userId,
@@ -269,7 +460,7 @@ public class OwnerVehiclesPanel extends JPanel {
                 v.imagePath
         )));
 
-        JButton removeBtn = createActionButton("Remove", new Color(0xC62828));
+        JButton removeBtn = createOutlinedButton("Remove", new Color(0xC62828), 82, 34);
         removeBtn.addActionListener(e -> onRemoveVehicle(v));
 
         actions.add(editBtn);
@@ -282,7 +473,7 @@ public class OwnerVehiclesPanel extends JPanel {
         return row;
     }
 
-    private JLabel createThumbnail(String imagePath) {
+    private JLabel createThumbnail(String imagePath, String vehicleId) {
         JLabel label = new JLabel("No Image", SwingConstants.CENTER);
         label.setPreferredSize(new Dimension(78, 52));
         label.setOpaque(true);
@@ -291,47 +482,177 @@ public class OwnerVehiclesPanel extends JPanel {
         label.setFont(new Font(Theme.FAMILY, Font.PLAIN, 10));
         label.setBorder(BorderFactory.createLineBorder(Theme.CARD_BORDER, 1, true));
 
-        if (imagePath != null && !imagePath.trim().isEmpty()) {
-            File f = new File(imagePath);
-            if (f.exists()) {
-                ImageIcon icon = new ImageIcon(imagePath);
-                Image scaled = icon.getImage().getScaledInstance(78, 52, Image.SCALE_SMOOTH);
-                label.setText("");
-                label.setIcon(new ImageIcon(scaled));
-            }
+        String resolved = resolveImageFile(imagePath, vehicleId);
+        if (resolved != null) {
+            ImageIcon icon = new ImageIcon(resolved);
+            Image scaled = icon.getImage().getScaledInstance(78, 52, Image.SCALE_SMOOTH);
+            label.setText("");
+            label.setIcon(new ImageIcon(scaled));
         }
         return label;
     }
 
-    private JLabel createStatusBadge(String status) {
-        JLabel badge = new JLabel(status);
-        badge.setFont(new Font(Theme.FAMILY, Font.BOLD, 11));
-        badge.setOpaque(true);
-        badge.setBorder(new EmptyBorder(4, 10, 4, 10));
-
-        if ("Available".equalsIgnoreCase(status)) {
-            badge.setBackground(new Color(0xE8F5E9));
-            badge.setForeground(new Color(0x2E7D32));
-        } else if ("Rented".equalsIgnoreCase(status)) {
-            badge.setBackground(new Color(0xE3F2FD));
-            badge.setForeground(Theme.SELECTED);
-        } else {
-            badge.setBackground(new Color(0xFFF3E0));
-            badge.setForeground(new Color(0xEF6C00));
+    private String resolveImageFile(String imagePath, String vehicleId) {
+        if (imagePath != null && !imagePath.trim().isEmpty()) {
+            File f = new File(imagePath);
+            if (f.exists()) {
+                return f.getPath();
+            }
         }
+        if (vehicleId != null && !vehicleId.trim().isEmpty()) {
+            File f = new File("images/cars/" + vehicleId + ".png");
+            if (f.exists()) {
+                return f.getPath();
+            }
+            if (vehicleId.startsWith("V") && vehicleId.length() > 1) {
+                try {
+                    int num = Integer.parseInt(vehicleId.substring(1));
+                    File padded = new File(String.format("images/cars/V%03d.png", num));
+                    if (padded.exists()) {
+                        return padded.getPath();
+                    }
+                } catch (NumberFormatException ignored) {
+                }
+            }
+        }
+        return null;
+    }
+
+    private JLabel createStatusBadge(String status) {
+        Color bg;
+        Color fg;
+        if ("Available".equalsIgnoreCase(status)) {
+            bg = new Color(0xE8F5E9);
+            fg = new Color(0x2E7D32);
+        } else if ("Rented".equalsIgnoreCase(status)) {
+            bg = new Color(0xE3F2FD);
+            fg = Theme.SELECTED;
+        } else {
+            bg = new Color(0xFFF3E0);
+            fg = new Color(0xEF6C00);
+        }
+
+        JLabel badge = new JLabel(status) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(bg);
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 12, 12);
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        badge.setFont(new Font(Theme.FAMILY, Font.BOLD, 11));
+        badge.setForeground(fg);
+        badge.setBorder(new EmptyBorder(4, 12, 4, 12));
         return badge;
     }
 
-    private JButton createActionButton(String text, Color fg) {
-        JButton btn = new JButton(text);
-        btn.setFont(new Font(Theme.FAMILY, Font.BOLD, 12));
-        btn.setForeground(fg);
-        btn.setBackground(Color.WHITE);
+    private JButton createPrimaryButton(String text, int w, int h) {
+        JButton btn = new JButton(text) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(Theme.NAVY);
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 12, 12);
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        btn.setFont(new Font(Theme.FAMILY, Font.BOLD, 13));
+        btn.setForeground(Color.WHITE);
+        btn.setContentAreaFilled(false);
+        btn.setBorderPainted(false);
         btn.setFocusPainted(false);
-        btn.setPreferredSize(new Dimension(76, 34));
-        btn.setBorder(BorderFactory.createLineBorder(Theme.CARD_BORDER, 1, true));
+        btn.setPreferredSize(new Dimension(w, h));
         btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         return btn;
+    }
+
+    private JButton createOutlinedButton(String text, Color fg, int w, int h) {
+        JButton btn = new JButton(text) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(Color.WHITE);
+                g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 10, 10);
+                g2.setColor(Theme.CARD_BORDER);
+                g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 10, 10);
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        btn.setFont(new Font(Theme.FAMILY, Font.BOLD, 12));
+        btn.setForeground(fg);
+        btn.setContentAreaFilled(false);
+        btn.setBorderPainted(false);
+        btn.setFocusPainted(false);
+        btn.setPreferredSize(new Dimension(w, h));
+        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        return btn;
+    }
+
+    private JPanel createRoundedPanel(Color bg, Color border, int radius) {
+        return new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(bg);
+                g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, radius, radius);
+                g2.setColor(border);
+                g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, radius, radius);
+                g2.dispose();
+                super.paintComponent(g);
+            }
+
+            {
+                setOpaque(false);
+            }
+        };
+    }
+
+    private JButton createCircleIconButton(String iconPath, int size) {
+        JButton btn = new JButton() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(new Color(0x1E3554));
+                g2.fillOval(0, 0, getWidth(), getHeight());
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        File f = new File(iconPath);
+        if (f.exists()) {
+            ImageIcon icon = new ImageIcon(iconPath);
+            Image scaled = icon.getImage().getScaledInstance(16, 16, Image.SCALE_SMOOTH);
+            btn.setIcon(new ImageIcon(scaled));
+        } else {
+            btn.setText("U");
+            btn.setForeground(Color.WHITE);
+        }
+        btn.setPreferredSize(new Dimension(size, size));
+        btn.setContentAreaFilled(false);
+        btn.setBorderPainted(false);
+        btn.setFocusPainted(false);
+        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        return btn;
+    }
+
+    private JLabel loadIconLabel(String path, int w, int h) {
+        JLabel label = new JLabel();
+        File f = new File(path);
+        if (f.exists()) {
+            ImageIcon icon = new ImageIcon(path);
+            Image scaled = icon.getImage().getScaledInstance(w, h, Image.SCALE_SMOOTH);
+            label.setIcon(new ImageIcon(scaled));
+        }
+        return label;
     }
 
     private void onRemoveVehicle(VehicleRow v) {
