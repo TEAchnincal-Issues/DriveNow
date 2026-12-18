@@ -86,7 +86,7 @@ public class OwnerVehiclesPanel extends JPanel {
         navGroup.add(menuLabel);
 
         navGroup.add(createNavItem("Owner Profile", "images/icons/person.png", false,
-                () -> App.open(new OwnerDashboardPanel(conn, userId))));
+                () -> App.open(new ProfilePanel(conn, userId))));
         navGroup.add(Box.createVerticalStrut(8));
         navGroup.add(createNavItem("Manage Vehicles", "images/icons/car.png", true,
                 () -> App.open(new OwnerVehiclesPanel(conn, userId))));
