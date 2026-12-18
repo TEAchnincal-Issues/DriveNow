@@ -9,6 +9,7 @@ import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.File;
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -59,8 +60,8 @@ public class OwnerVehiclesPanel extends JPanel {
         rightBox.setBorder(new EmptyBorder(18, 0, 0, 0));
 
         JButton avatarBtn = createCircleIconButton("images/icons/person.png", 34);
-        avatarBtn.setToolTipText("Account / Sign out");
-        avatarBtn.addActionListener(e -> App.open(new LoginPanel(conn, "")));
+        avatarBtn.setToolTipText("Profile");
+        avatarBtn.addActionListener(e -> App.open(new ProfilePanel(conn, userId)));
         rightBox.add(avatarBtn);
 
         topBar.add(brandBox, BorderLayout.WEST);
@@ -334,9 +335,9 @@ public class OwnerVehiclesPanel extends JPanel {
     private List<VehicleRow> fetchVehicles() {
         List<VehicleRow> list = new ArrayList<>();
         if (conn == null) {
-            list.add(new VehicleRow("V011", "Toyota", "Corolla", "White", 50, "Available", 12, "images/cars/V011.png"));
-            list.add(new VehicleRow("V005", "BMW", "320i", "Red", 80, "Rented", 8, "images/cars/V005.png"));
-            list.add(new VehicleRow("V007", "Mercedes", "C-Class", "Silver", 90, "Available", 5, "images/cars/V007.png"));
+            list.add(new VehicleRow("V011", "Toyota", "Corolla", "White", BigDecimal.valueOf(50), "Available", 12, "images/cars/V011.png"));
+            list.add(new VehicleRow("V005", "BMW", "320i", "Red", BigDecimal.valueOf(80), "Rented", 8, "images/cars/V005.png"));
+            list.add(new VehicleRow("V007", "Mercedes", "C-Class", "Silver", BigDecimal.valueOf(90), "Available", 5, "images/cars/V007.png"));
             return list;
         }
 
@@ -361,7 +362,7 @@ public class OwnerVehiclesPanel extends JPanel {
                             rs.getString("Brand"),
                             rs.getString("Model"),
                             rs.getString("Color"),
-                            rs.getBigDecimal("Price_Per_Day").intValue(),
+                            rs.getBigDecimal("Price_Per_Day"),
                             rs.getString("Availability"),
                             rs.getInt("booking_count"),
                             rs.getString("Image_Path")
@@ -417,7 +418,7 @@ public class OwnerVehiclesPanel extends JPanel {
         nameLabel.setFont(new Font(Theme.FAMILY, Font.BOLD, 16));
         nameLabel.setForeground(Theme.NAVY);
 
-        JLabel priceLabel = new JLabel("$" + v.pricePerDay + " / day");
+        JLabel priceLabel = new JLabel(formatPrice(v.pricePerDay) + " EGP / day");
         priceLabel.setFont(new Font(Theme.FAMILY, Font.PLAIN, 12));
         priceLabel.setForeground(Theme.SUBTITLE);
         priceLabel.setBorder(new EmptyBorder(3, 0, 0, 0));
@@ -455,7 +456,7 @@ public class OwnerVehiclesPanel extends JPanel {
                 v.brand,
                 v.model,
                 v.color,
-                String.valueOf(v.pricePerDay),
+                formatPrice(v.pricePerDay),
                 v.availability,
                 v.imagePath
         )));
@@ -500,6 +501,10 @@ public class OwnerVehiclesPanel extends JPanel {
             }
         }
         if (vehicleId != null && !vehicleId.trim().isEmpty()) {
+            File vehFile = new File("images/vehicles/" + vehicleId + ".png");
+            if (vehFile.exists()) {
+                return vehFile.getPath();
+            }
             File f = new File("images/cars/" + vehicleId + ".png");
             if (f.exists()) {
                 return f.getPath();
@@ -693,18 +698,26 @@ public class OwnerVehiclesPanel extends JPanel {
         }
     }
 
+    private String formatPrice(BigDecimal price) {
+        if (price == null) {
+            return "0";
+        }
+        BigDecimal stripped = price.stripTrailingZeros();
+        return stripped.scale() <= 0 ? stripped.toPlainString() : stripped.toPlainString();
+    }
+
     private static class VehicleRow {
         final String vehicleId;
         final String brand;
         final String model;
         final String color;
-        final int pricePerDay;
+        final BigDecimal pricePerDay;
         final String availability;
         final int bookings;
         final String imagePath;
 
         VehicleRow(String vehicleId, String brand, String model, String color,
-                   int pricePerDay, String availability, int bookings, String imagePath) {
+                   BigDecimal pricePerDay, String availability, int bookings, String imagePath) {
             this.vehicleId = vehicleId;
             this.brand = brand;
             this.model = model;

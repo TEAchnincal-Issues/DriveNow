@@ -3,18 +3,22 @@ package ui.screens;
 import ui.App;
 import ui.Theme;
 
+import javax.imageio.ImageIO;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
 import java.io.File;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 
 public class AddVehiclePanel extends JPanel {
 
@@ -83,8 +87,8 @@ public class AddVehiclePanel extends JPanel {
         rightBox.setBorder(new EmptyBorder(18, 0, 0, 0));
 
         JButton avatarBtn = createCircleIconButton("images/icons/person.png", 34);
-        avatarBtn.setToolTipText("Account / Sign out");
-        avatarBtn.addActionListener(e -> App.open(new LoginPanel(conn, "")));
+        avatarBtn.setToolTipText("Profile");
+        avatarBtn.addActionListener(e -> App.open(new ProfilePanel(conn, userId)));
         rightBox.add(avatarBtn);
 
         topBar.add(brandBox, BorderLayout.WEST);
@@ -305,17 +309,17 @@ public class AddVehiclePanel extends JPanel {
                 BorderFactory.createLineBorder(Theme.CARD_BORDER, 1, true),
                 new EmptyBorder(4, 12, 4, 12)
         ));
-        JLabel perDayHint = new JLabel("$ / day");
+        JLabel perDayHint = new JLabel("EGP / day");
         perDayHint.setFont(new Font(Theme.FAMILY, Font.PLAIN, 12));
         perDayHint.setForeground(Theme.SUBTITLE);
         priceWrap.add(priceField, BorderLayout.CENTER);
         priceWrap.add(perDayHint, BorderLayout.EAST);
 
-        availabilityCombo = new JComboBox<>(new String[]{"Available", "Rented"});
+        availabilityCombo = new JComboBox<>(new String[]{"Available", "Rented", "Maintenance"});
         availabilityCombo.setFont(new Font(Theme.FAMILY, Font.PLAIN, 13));
         availabilityCombo.setBackground(Color.WHITE);
         availabilityCombo.setPreferredSize(new Dimension(0, 36));
-        if (availability != null && (availability.equals("Available") || availability.equals("Rented"))) {
+        if (availability != null && (availability.equals("Available") || availability.equals("Rented") || availability.equals("Maintenance"))) {
             availabilityCombo.setSelectedItem(availability);
         }
 
@@ -466,25 +470,20 @@ public class AddVehiclePanel extends JPanel {
             return;
         }
 
-        int price;
+        BigDecimal price;
         try {
-            price = Integer.parseInt(priceText);
-            if (price <= 0) {
+            price = new BigDecimal(priceText);
+            if (price.compareTo(BigDecimal.ZERO) <= 0) {
                 throw new NumberFormatException();
             }
         } catch (NumberFormatException ex) {
             JOptionPane.showMessageDialog(
                     this,
-                    "Price per day must be a valid whole number greater than 0.",
+                    "Price per day must be a valid number greater than 0.",
                     "Validation Error",
                     JOptionPane.WARNING_MESSAGE
             );
             return;
-        }
-
-        String imagePath = selectedImagePath.isEmpty() ? "images/cars/V001.png" : selectedImagePath;
-        if (imagePath.length() > 100) {
-            imagePath = imagePath.substring(0, 100);
         }
 
         if (conn == null) {
@@ -499,14 +498,16 @@ public class AddVehiclePanel extends JPanel {
             boolean imagePathComputed = hasImagePath && isColumnComputed("Vehicle", "Image_Path");
 
             if (editingVehicleId == null) {
+                String generatedVehicleId = null;
                 StringBuilder cols = new StringBuilder();
                 StringBuilder vals = new StringBuilder();
                 java.util.List<Object> params = new java.util.ArrayList<>();
 
                 if (!vehicleIdComputed) {
+                    generatedVehicleId = generateNextVehicleId();
                     cols.append("Vehicle_ID, ");
                     vals.append("?, ");
-                    params.add(generateNextVehicleId());
+                    params.add(generatedVehicleId);
                 }
                 cols.append("owner_id, Brand, Color, Availability, Price_Per_Day, Model");
                 vals.append("?, ?, ?, ?, ?, ?");
@@ -514,7 +515,7 @@ public class AddVehiclePanel extends JPanel {
                 params.add(brand);
                 params.add(color);
                 params.add(availability);
-                params.add(BigDecimal.valueOf(price));
+                params.add(price);
                 params.add(model);
 
                 if (hasVehicleType) {
@@ -523,18 +524,30 @@ public class AddVehiclePanel extends JPanel {
                     params.add("Car");
                 }
                 if (hasImagePath && !imagePathComputed) {
+                    String fallbackPath = selectedImagePath.isEmpty() ? "images/cars/V001.png" : selectedImagePath;
+                    if (fallbackPath.length() > 100) {
+                        fallbackPath = fallbackPath.substring(0, 100);
+                    }
                     cols.append(", Image_Path");
                     vals.append(", ?");
-                    params.add(imagePath);
+                    params.add(fallbackPath);
                 }
 
                 String sql = "INSERT INTO Vehicle (" + cols + ") VALUES (" + vals + ")";
-                try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                try (PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
                     for (int i = 0; i < params.size(); i++) {
                         ps.setObject(i + 1, params.get(i));
                     }
                     ps.executeUpdate();
+                    if (generatedVehicleId == null) {
+                        try (ResultSet keys = ps.getGeneratedKeys()) {
+                            if (keys.next()) {
+                                generatedVehicleId = "V" + keys.getLong(1);
+                            }
+                        }
+                    }
                 }
+                saveSelectedImageForVehicle(generatedVehicleId);
                 JOptionPane.showMessageDialog(this, "Vehicle added successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
             } else {
                 StringBuilder sql = new StringBuilder("UPDATE Vehicle SET Brand = ?, Model = ?, Color = ?, Price_Per_Day = ?, Availability = ?");
@@ -542,12 +555,13 @@ public class AddVehiclePanel extends JPanel {
                 params.add(brand);
                 params.add(model);
                 params.add(color);
-                params.add(BigDecimal.valueOf(price));
+                params.add(price);
                 params.add(availability);
 
-                if (hasImagePath && !imagePathComputed) {
+                if (hasImagePath && !imagePathComputed && !selectedImagePath.isEmpty()) {
+                    String pathVal = selectedImagePath.length() > 100 ? selectedImagePath.substring(0, 100) : selectedImagePath;
                     sql.append(", Image_Path = ?");
-                    params.add(imagePath);
+                    params.add(pathVal);
                 }
                 sql.append(" WHERE Vehicle_ID = ? AND owner_id = ?");
                 params.add(editingVehicleId);
@@ -559,6 +573,7 @@ public class AddVehiclePanel extends JPanel {
                     }
                     ps.executeUpdate();
                 }
+                saveSelectedImageForVehicle(editingVehicleId);
                 JOptionPane.showMessageDialog(this, "Vehicle updated successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
             }
 
@@ -570,6 +585,29 @@ public class AddVehiclePanel extends JPanel {
                     "Database Error",
                     JOptionPane.ERROR_MESSAGE
             );
+        }
+    }
+
+    private void saveSelectedImageForVehicle(String vehicleId) {
+        if (vehicleId == null || vehicleId.isEmpty() || selectedImagePath == null || selectedImagePath.trim().isEmpty()) {
+            return;
+        }
+        File source = new File(selectedImagePath);
+        if (!source.exists()) {
+            return;
+        }
+        try {
+            BufferedImage img = ImageIO.read(source);
+            if (img == null) {
+                return;
+            }
+            File dir = new File("images/vehicles");
+            if (!dir.exists()) {
+                dir.mkdirs();
+            }
+            File dest = new File(dir, vehicleId + ".png");
+            ImageIO.write(img, "png", dest);
+        } catch (IOException ignored) {
         }
     }
 
