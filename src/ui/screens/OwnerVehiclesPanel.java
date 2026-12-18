@@ -335,22 +335,25 @@ public class OwnerVehiclesPanel extends JPanel {
     private List<VehicleRow> fetchVehicles() {
         List<VehicleRow> list = new ArrayList<>();
         if (conn == null) {
-            list.add(new VehicleRow("V011", "Toyota", "Corolla", "White", BigDecimal.valueOf(50), "Available", 12, "images/cars/V011.png"));
-            list.add(new VehicleRow("V005", "BMW", "320i", "Red", BigDecimal.valueOf(80), "Rented", 8, "images/cars/V005.png"));
-            list.add(new VehicleRow("V007", "Mercedes", "C-Class", "Silver", BigDecimal.valueOf(90), "Available", 5, "images/cars/V007.png"));
+            list.add(new VehicleRow("V011", "Toyota", "Corolla", "White", BigDecimal.valueOf(50), "Available", "Car", 12, "images/cars/V011.png"));
+            list.add(new VehicleRow("V005", "BMW", "320i", "Red", BigDecimal.valueOf(80), "Rented", "Car", 8, "images/cars/V005.png"));
+            list.add(new VehicleRow("V007", "Mercedes", "C-Class", "Silver", BigDecimal.valueOf(90), "Available", "Car", 5, "images/cars/V007.png"));
             return list;
         }
 
         boolean hasImagePath = columnExists("Vehicle", "Image_Path");
+        boolean hasVehicleType = columnExists("Vehicle", "Vehicle_Type");
         String imageSelect = hasImagePath ? "v.Image_Path" : "'' AS Image_Path";
+        String typeSelect = hasVehicleType ? "v.Vehicle_Type" : "'Car' AS Vehicle_Type";
         String imageGroup = hasImagePath ? ", v.Image_Path" : "";
+        String typeGroup = hasVehicleType ? ", v.Vehicle_Type" : "";
 
         String sql = "SELECT v.Vehicle_ID, v.Brand, v.Model, v.Color, v.Price_Per_Day, v.Availability, "
-                + imageSelect + ", COUNT(b.Booking_ID) AS booking_count "
+                + typeSelect + ", " + imageSelect + ", COUNT(b.Booking_ID) AS booking_count "
                 + "FROM Vehicle v "
                 + "LEFT JOIN BOOKING b ON v.Vehicle_ID = b.vehicle_id "
                 + "WHERE v.owner_id = ? "
-                + "GROUP BY v.Vehicle_ID, v.Brand, v.Model, v.Color, v.Price_Per_Day, v.Availability" + imageGroup + " "
+                + "GROUP BY v.Vehicle_ID, v.Brand, v.Model, v.Color, v.Price_Per_Day, v.Availability" + typeGroup + imageGroup + " "
                 + "ORDER BY v.Vehicle_ID";
 
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -364,6 +367,7 @@ public class OwnerVehiclesPanel extends JPanel {
                             rs.getString("Color"),
                             rs.getBigDecimal("Price_Per_Day"),
                             rs.getString("Availability"),
+                            rs.getString("Vehicle_Type"),
                             rs.getInt("booking_count"),
                             rs.getString("Image_Path")
                     ));
@@ -458,6 +462,7 @@ public class OwnerVehiclesPanel extends JPanel {
                 v.color,
                 formatPrice(v.pricePerDay),
                 v.availability,
+                v.vehicleType,
                 v.imagePath
         )));
 
@@ -713,17 +718,19 @@ public class OwnerVehiclesPanel extends JPanel {
         final String color;
         final BigDecimal pricePerDay;
         final String availability;
+        final String vehicleType;
         final int bookings;
         final String imagePath;
 
         VehicleRow(String vehicleId, String brand, String model, String color,
-                   BigDecimal pricePerDay, String availability, int bookings, String imagePath) {
+                   BigDecimal pricePerDay, String availability, String vehicleType, int bookings, String imagePath) {
             this.vehicleId = vehicleId;
             this.brand = brand;
             this.model = model;
             this.color = color;
             this.pricePerDay = pricePerDay;
             this.availability = availability;
+            this.vehicleType = vehicleType;
             this.bookings = bookings;
             this.imagePath = imagePath;
         }

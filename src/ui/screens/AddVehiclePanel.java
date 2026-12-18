@@ -31,13 +31,14 @@ public class AddVehiclePanel extends JPanel {
     private JTextField colorField;
     private JTextField priceField;
     private JComboBox<String> availabilityCombo;
+    private JComboBox<String> vehicleTypeCombo;
 
     private JLabel photoPreviewLabel;
     private JLabel photoPathLabel;
     private String selectedImagePath = "";
 
     public AddVehiclePanel(Connection conn, String userId) {
-        this(conn, userId, null, "", "", "", "", "Available", "");
+        this(conn, userId, null, "", "", "", "", "Available", "Car", "");
     }
 
     public AddVehiclePanel(
@@ -51,6 +52,21 @@ public class AddVehiclePanel extends JPanel {
             String availability,
             String imagePath
     ) {
+        this(conn, userId, vehicleId, brand, model, color, price, availability, "Car", imagePath);
+    }
+
+    public AddVehiclePanel(
+            Connection conn,
+            String userId,
+            String vehicleId,
+            String brand,
+            String model,
+            String color,
+            String price,
+            String availability,
+            String vehicleType,
+            String imagePath
+    ) {
         this.conn = conn;
         this.userId = userId;
         this.editingVehicleId = vehicleId;
@@ -61,7 +77,7 @@ public class AddVehiclePanel extends JPanel {
 
         add(buildTopBar(), BorderLayout.NORTH);
         add(buildSidebar(), BorderLayout.WEST);
-        add(buildContentArea(brand, model, color, price, availability), BorderLayout.CENTER);
+        add(buildContentArea(brand, model, color, price, availability, vehicleType), BorderLayout.CENTER);
     }
 
     private JPanel buildTopBar() {
@@ -234,13 +250,13 @@ public class AddVehiclePanel extends JPanel {
         return name.isEmpty() ? "O" : name.substring(0, 1).toUpperCase();
     }
 
-    private JPanel buildContentArea(String brand, String model, String color, String price, String availability) {
+    private JPanel buildContentArea(String brand, String model, String color, String price, String availability, String vehicleType) {
         JPanel content = new JPanel(new BorderLayout());
         content.setBackground(Theme.BACKGROUND);
         content.setBorder(new EmptyBorder(22, 26, 22, 26));
 
         content.add(buildHeader(), BorderLayout.NORTH);
-        content.add(buildFormCard(brand, model, color, price, availability), BorderLayout.CENTER);
+        content.add(buildFormCard(brand, model, color, price, availability, vehicleType), BorderLayout.CENTER);
         return content;
     }
 
@@ -279,7 +295,7 @@ public class AddVehiclePanel extends JPanel {
         return header;
     }
 
-    private JPanel buildFormCard(String brand, String model, String color, String price, String availability) {
+    private JPanel buildFormCard(String brand, String model, String color, String price, String availability, String vehicleType) {
         JPanel card = createRoundedPanel(Color.WHITE, Theme.CARD_BORDER, 14);
         card.setLayout(new BorderLayout(28, 16));
         card.setBorder(new EmptyBorder(20, 24, 20, 24));
@@ -323,12 +339,21 @@ public class AddVehiclePanel extends JPanel {
             availabilityCombo.setSelectedItem(availability);
         }
 
+        vehicleTypeCombo = new JComboBox<>(new String[]{"Car", "Motorcycle", "Scooter"});
+        vehicleTypeCombo.setFont(new Font(Theme.FAMILY, Font.PLAIN, 13));
+        vehicleTypeCombo.setBackground(Color.WHITE);
+        vehicleTypeCombo.setPreferredSize(new Dimension(0, 36));
+        if (vehicleType != null && (vehicleType.equals("Car") || vehicleType.equals("Motorcycle") || vehicleType.equals("Scooter"))) {
+            vehicleTypeCombo.setSelectedItem(vehicleType);
+        }
+
         int row = 0;
         addFieldRow(fieldsPanel, gbc, row++, "BRAND", brandField);
         addFieldRow(fieldsPanel, gbc, row++, "MODEL", modelField);
         addFieldRow(fieldsPanel, gbc, row++, "COLOR", colorField);
         addFieldRow(fieldsPanel, gbc, row++, "PRICE PER DAY", priceWrap);
-        addFieldRow(fieldsPanel, gbc, row, "AVAILABILITY", availabilityCombo);
+        addFieldRow(fieldsPanel, gbc, row++, "AVAILABILITY", availabilityCombo);
+        addFieldRow(fieldsPanel, gbc, row, "VEHICLE TYPE", vehicleTypeCombo);
 
         JPanel photoPanel = buildPhotoPanel();
 
@@ -518,10 +543,11 @@ public class AddVehiclePanel extends JPanel {
                 params.add(price);
                 params.add(model);
 
+                String vehicleType = (String) vehicleTypeCombo.getSelectedItem();
                 if (hasVehicleType) {
                     cols.append(", Vehicle_Type");
                     vals.append(", ?");
-                    params.add("Car");
+                    params.add(vehicleType);
                 }
                 if (hasImagePath && !imagePathComputed) {
                     String fallbackPath = selectedImagePath.isEmpty() ? "images/cars/V001.png" : selectedImagePath;
@@ -558,6 +584,10 @@ public class AddVehiclePanel extends JPanel {
                 params.add(price);
                 params.add(availability);
 
+                if (hasVehicleType) {
+                    sql.append(", Vehicle_Type = ?");
+                    params.add((String) vehicleTypeCombo.getSelectedItem());
+                }
                 if (hasImagePath && !imagePathComputed && !selectedImagePath.isEmpty()) {
                     String pathVal = selectedImagePath.length() > 100 ? selectedImagePath.substring(0, 100) : selectedImagePath;
                     sql.append(", Image_Path = ?");
