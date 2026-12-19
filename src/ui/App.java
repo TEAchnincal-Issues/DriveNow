@@ -2,6 +2,7 @@ package ui;
 
 import javax.swing.*;
 import java.awt.*;
+import java.io.File;
 
 public class App {
 
@@ -13,6 +14,8 @@ public class App {
             frame.setSize(1000, 600);
             frame.setLocationRelativeTo(null);
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            File iconFile=new File("images/icons/car-navy.png");
+            frame.setIconImage(new ImageIcon(iconFile.getAbsolutePath()).getImage());
         }
         frame.setContentPane(page);
         frame.revalidate();
