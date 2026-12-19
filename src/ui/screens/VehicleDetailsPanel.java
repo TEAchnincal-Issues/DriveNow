@@ -5,6 +5,7 @@ import java.sql.Connection;
 
 public class VehicleDetailsPanel extends JPanel {
 
-    public VehicleDetailsPanel(Connection conn, String userId) {
+     public VehicleDetailsPanel(Connection conn, String vehicleId, String userId) {
+
     }
 }

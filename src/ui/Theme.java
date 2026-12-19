@@ -12,6 +12,7 @@ public class Theme {
     public static final Color SUBTITLE = new Color(0x6B7A90);
     public static final Color CARD_BORDER = new Color(0xE6EAF2);
     public static final Color MUTED = new Color(0xB8C4D6);
+    public static final Color DARK_GRAY = new Color(0x3A4656);
     public static final String FAMILY = pickFamily();
 
     private static String pickFamily() {
