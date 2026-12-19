@@ -62,7 +62,7 @@ public class BrowseVehiclesPanel extends JPanel {
       return new ImageIcon(new ImageIcon(f.getAbsolutePath()).getImage().getScaledInstance(w, h, Image.SCALE_SMOOTH));
     }
     private JButton createCircleIconButton(String path, int size) {
-    ImageIcon icon=loadIcon(path, size, size);
+    ImageIcon icon=loadIcon(path, 16, 16);
     JButton btn=new JButton() {
         @Override
         protected void paintComponent(Graphics g) {
@@ -70,25 +70,20 @@ public class BrowseVehiclesPanel extends JPanel {
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             g2.setColor(Theme.DARK_GRAY);
             g2.fillOval(0, 0, getWidth(), getHeight());
-            if (icon != null) {
-                int pad = 2;
-                int d = Math.min(getWidth(), getHeight()) - pad * 2;
-                g2.setClip(new java.awt.geom.Ellipse2D.Float(pad, pad, d, d));
-                g2.drawImage(icon.getImage(), pad, pad, d, d, this);
-            }
             g2.dispose();
+            super.paintComponent(g);
         }
     };
-    Dimension d = new Dimension(size, size);
-    btn.setPreferredSize(d);
+    btn.setIcon(icon);
+    btn.setPreferredSize(new Dimension(size, size));
     btn.setMargin(new Insets(0, 0, 0, 0));
     btn.setContentAreaFilled(false);
     btn.setBorderPainted(false);
     btn.setFocusPainted(false);
     btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
     return btn;
- }
-
+    }
+    
     private JPanel Sidebar() {
     JPanel sidebar = new JPanel(new BorderLayout());
     sidebar.setBackground(Theme.NAVY);
@@ -346,7 +341,7 @@ public class BrowseVehiclesPanel extends JPanel {
             String id = rs.getString("Vehicle_ID");
             String brand = rs.getString("Brand");
             String model = rs.getString("Model");
-            double price = rs.getDouble("Price_Per_Day");
+            int price = rs.getInt("Price_Per_Day");
             String imagePath = rs.getString("Image_Path");
             cardsGrid.add(createVehicleCard(id, brand, model, price, imagePath));
         }
@@ -370,7 +365,7 @@ public class BrowseVehiclesPanel extends JPanel {
     cardsGrid.revalidate();
     cardsGrid.repaint();
   }
-  private JPanel createVehicleCard(String vehicleId, String brand, String model, double price, String imagePath) {
+  private JPanel createVehicleCard(String vehicleId, String brand, String model, int price, String imagePath) {
     JPanel card=new JPanel(new BorderLayout(0, 12)) {
         @Override
         protected void paintComponent(Graphics g) {
@@ -402,7 +397,7 @@ public class BrowseVehiclesPanel extends JPanel {
     JPanel priceRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 4));
     priceRow.setOpaque(false);
     priceRow.setAlignmentX(Component.LEFT_ALIGNMENT);
-    JLabel priceLbl = new JLabel("$" + (price % 1 == 0 ? String.valueOf((int) price) : String.format("%.2f", price)));
+    JLabel priceLbl=new JLabel(price + " EGP");
     priceLbl.setFont(new Font(Theme.FAMILY, Font.BOLD, 16));
     priceLbl.setForeground(Theme.NAVY);
     JLabel perDayLbl = new JLabel("/ day");
