@@ -339,11 +339,11 @@ public class AddVehiclePanel extends JPanel {
             availabilityCombo.setSelectedItem(availability);
         }
 
-        vehicleTypeCombo = new JComboBox<>(new String[]{"Car", "Motorcycle", "Scooter"});
+        vehicleTypeCombo = new JComboBox<>(new String[]{"Car", "Motorcycle", "Scooter", "Bicycle"});
         vehicleTypeCombo.setFont(new Font(Theme.FAMILY, Font.PLAIN, 13));
         vehicleTypeCombo.setBackground(Color.WHITE);
         vehicleTypeCombo.setPreferredSize(new Dimension(0, 36));
-        if (vehicleType != null && (vehicleType.equals("Car") || vehicleType.equals("Motorcycle") || vehicleType.equals("Scooter"))) {
+        if (vehicleType != null && (vehicleType.equals("Car") || vehicleType.equals("Motorcycle") || vehicleType.equals("Scooter") || vehicleType.equals("Bicycle"))) {
             vehicleTypeCombo.setSelectedItem(vehicleType);
         }
 
