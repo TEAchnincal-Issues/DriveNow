@@ -539,56 +539,49 @@ public class VehicleDetailsPanel extends JPanel {
     private void confirmBooking() {
         long days=getDaysBetween();
         if (days<=0) {
-            JOptionPane.showMessageDialog(this, "Drop-off date must be after Pick-up date.", "Invalid Dates", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this,"Drop-off date must be after Pick-up date.", "Invalid Dates", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        BigDecimal total = BigDecimal.valueOf(days * pricePerDay);
-        String paymentMethod = promptPaymentMethod(days, total);
-        if (paymentMethod == null) return;
-        Timestamp startTs=new Timestamp(((Date)pickupSpinner.getValue()).getTime());
-        Timestamp endTs=new Timestamp(((Date)dropoffSpinner.getValue()).getTime());
+        BigDecimal total=BigDecimal.valueOf(days*pricePerDay);
+        String paymentMethod=promptPaymentMethod(days, total);
+        if(paymentMethod==null) return;
+        Timestamp startTs=new Timestamp(((Date) pickupSpinner.getValue()).getTime());
+        Timestamp endTs=new Timestamp(((Date) dropoffSpinner.getValue()).getTime());
         String insertBookingSql = "INSERT INTO BOOKING (user_id, vehicle_id, start_datetime, end_datetime, booking_status, total_cost) "
-                                + "OUTPUT INSERTED.Booking_ID VALUES (?, ?, ?, ?, 'Confirmed', ?)";
+                                + "OUTPUT INSERTED.Booking_ID VALUES (?, ?, ?, ?, 'Pending', ?)";
         String insertPaymentSql = "INSERT INTO Payment (Booking_ID, amount, payment_method, payment_status) "
-                                + "VALUES (?, ?, ?, ?)";
-        String updateVehicleSql = "UPDATE Vehicle SET Availability = 'Rented' WHERE Vehicle_ID = ?";
+                                + "VALUES (?, ?, ?, 'Pending')";
+
         try {
             conn.setAutoCommit(false);
-            String newBookingId=null;
-            try (PreparedStatement ps=conn.prepareStatement(insertBookingSql)) {
-                ps.setString(1,userId.trim());
-                ps.setString(2,vehicleId.trim());
-                ps.setTimestamp(3,startTs);
-                ps.setTimestamp(4,endTs);
-                ps.setBigDecimal(5,total);
-                try(ResultSet rs=ps.executeQuery()) {
-                    if (rs.next())newBookingId = rs.getString(1);
+            String newBookingId = null;
+            try (PreparedStatement ps = conn.prepareStatement(insertBookingSql)) {
+                ps.setString(1, userId.trim());
+                ps.setString(2, vehicleId.trim());
+                ps.setTimestamp(3, startTs);
+                ps.setTimestamp(4, endTs);
+                ps.setBigDecimal(5, total);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) newBookingId = rs.getString(1);
                 }
             }
-            String paymentStatus = "Cash".equals(paymentMethod) ? "Pending" : "Paid";
-            if (newBookingId!=null) {
-                try (PreparedStatement psPay=conn.prepareStatement(insertPaymentSql)) {
+            if(newBookingId!=null) {
+                try (PreparedStatement psPay = conn.prepareStatement(insertPaymentSql)) {
                     psPay.setString(1, newBookingId);
                     psPay.setBigDecimal(2, total);
                     psPay.setString(3, paymentMethod);
-                    psPay.setString(4, paymentStatus);
                     psPay.executeUpdate();
                 }
             }
-            try (PreparedStatement psVeh=conn.prepareStatement(updateVehicleSql)) {
-                psVeh.setString(1, vehicleId.trim());
-                psVeh.executeUpdate();
-            }
             conn.commit();
             showBookingSuccessDialog(newBookingId, paymentMethod, total);
-            App.open(new PaymentPanel(conn, userId));
-           } catch (SQLException ex) {
+        } catch (SQLException ex) {
             try {
                 conn.rollback();
             } catch (SQLException ignored) {}
             ex.printStackTrace();
-            JOptionPane.showMessageDialog(this, "Could not complete booking: " + ex.getMessage(), "Database Error", JOptionPane.ERROR_MESSAGE);
-           } finally {
+            JOptionPane.showMessageDialog(this, "Could not send booking request: " + ex.getMessage(), "Database Error", JOptionPane.ERROR_MESSAGE);
+        } finally {
             try {
                 conn.setAutoCommit(true);
             } catch (SQLException ignored) {}
@@ -664,50 +657,79 @@ public class VehicleDetailsPanel extends JPanel {
     return selectedMethod[0];
   }
   private void showBookingSuccessDialog(String bookingId, String paymentMethod, BigDecimal total) {
-    Window owner = SwingUtilities.getWindowAncestor(this);
-    JDialog dialog = new JDialog(owner, "Booking Confirmed", Dialog.ModalityType.APPLICATION_MODAL);
-    dialog.setSize(390, 245);
-    dialog.setLocationRelativeTo(this);
-    dialog.setLayout(new BorderLayout());
-    dialog.getContentPane().setBackground(Color.WHITE);
-    JPanel content = new JPanel();
-    content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
-    content.setBackground(Color.WHITE);
-    content.setBorder(new EmptyBorder(22, 24, 14, 24));
+        Window owner = SwingUtilities.getWindowAncestor(this);
+        JDialog dialog = new JDialog(owner, "Booking Request Sent", Dialog.ModalityType.APPLICATION_MODAL);
+        dialog.setSize(420, 275);
+        dialog.setLocationRelativeTo(this);
+        dialog.setResizable(false);
+        dialog.setLayout(new BorderLayout());
+        dialog.getContentPane().setBackground(Color.WHITE);
 
-    JLabel check = new JLabel("Booking Confirmed");
-    check.setFont(new Font(Theme.FAMILY, Font.BOLD, 20));
-    check.setForeground(new Color(0x15803D));
-    check.setAlignmentX(Component.LEFT_ALIGNMENT);
-    JLabel idLbl = new JLabel("Booking ID: " + bookingId);
-    idLbl.setFont(new Font(Theme.FAMILY, Font.BOLD, 14));
-    idLbl.setForeground(Theme.NAVY);
-    idLbl.setAlignmentX(Component.LEFT_ALIGNMENT);
-    JLabel methodLbl = new JLabel("Payment Method: " + paymentMethod);
-    methodLbl.setFont(new Font(Theme.FAMILY, Font.PLAIN, 13));
-    methodLbl.setForeground(new Color(0x475569));
-    methodLbl.setAlignmentX(Component.LEFT_ALIGNMENT);
-    JLabel totalLbl = new JLabel("Total: " + formatPrice(total.doubleValue()) + " EGP");
-    totalLbl.setFont(new Font(Theme.FAMILY, Font.PLAIN, 13));
-    totalLbl.setForeground(new Color(0x475569));
-    totalLbl.setAlignmentX(Component.LEFT_ALIGNMENT);
-    content.add(check);
-    content.add(Box.createVerticalStrut(12));
-    content.add(idLbl);
-    content.add(Box.createVerticalStrut(6));
-    content.add(methodLbl);
-    content.add(Box.createVerticalStrut(4));
-    content.add(totalLbl);
-    dialog.add(content, BorderLayout.CENTER);
-    JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 12));
-    footer.setBackground(new Color(0xF8FAFC));
-    JButton okBtn = new JButton("Go to Payments");
-    okBtn.setBackground(Theme.NAVY);
-    okBtn.setForeground(Color.WHITE);
-    okBtn.setFocusPainted(false);
-    okBtn.addActionListener(e -> dialog.dispose());
-    footer.add(okBtn);
-    dialog.add(footer, BorderLayout.SOUTH);
-    dialog.setVisible(true);
-  }
+        JPanel content = new JPanel();
+        content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
+        content.setBackground(Color.WHITE);
+        content.setBorder(new EmptyBorder(22, 24, 14, 24));
+        JLabel title = new JLabel("Pending: request sent");
+        title.setFont(new Font(Theme.FAMILY, Font.BOLD, 20));
+        title.setForeground(new Color(0xF5B942));
+        title.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JLabel noteLbl = new JLabel("Waiting for the owner's approval before confirming payment.");
+        noteLbl.setFont(new Font(Theme.FAMILY, Font.PLAIN, 12));
+        noteLbl.setForeground(new Color(0x64748B));
+        noteLbl.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JPanel infoBox = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(new Color(0xF8FAFC));
+                g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 12, 12);
+                g2.setColor(new Color(0xE2E8F0));
+                g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 12, 12);
+                g2.dispose();
+            }
+        };
+        infoBox.setLayout(new BoxLayout(infoBox, BoxLayout.Y_AXIS));
+        infoBox.setOpaque(false);
+        infoBox.setBorder(new EmptyBorder(12, 14, 12, 14));
+        infoBox.setAlignmentX(Component.LEFT_ALIGNMENT);
+        infoBox.setMaximumSize(new Dimension(Integer.MAX_VALUE, 110));
+        JLabel idLbl = new JLabel("Booking ID: " + bookingId);
+        idLbl.setFont(new Font(Theme.FAMILY, Font.BOLD, 13));
+        idLbl.setForeground(Theme.NAVY);
+        idLbl.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JLabel methodLbl = new JLabel("Payment Method: " + paymentMethod + " (Pending)");
+        methodLbl.setFont(new Font(Theme.FAMILY, Font.PLAIN, 13));
+        methodLbl.setForeground(new Color(0x475569));
+        methodLbl.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JLabel totalLbl = new JLabel("Total: " + formatPrice(total.doubleValue()) + " EGP");
+        totalLbl.setFont(new Font(Theme.FAMILY, Font.PLAIN, 13));
+        totalLbl.setForeground(new Color(0x475569));
+        totalLbl.setAlignmentX(Component.LEFT_ALIGNMENT);
+        infoBox.add(idLbl);
+        infoBox.add(Box.createVerticalStrut(6));
+        infoBox.add(methodLbl);
+        infoBox.add(Box.createVerticalStrut(4));
+        infoBox.add(totalLbl);
+        content.add(title);
+        content.add(Box.createVerticalStrut(4));
+        content.add(noteLbl);
+        content.add(Box.createVerticalStrut(14));
+        content.add(infoBox);
+        dialog.add(content, BorderLayout.CENTER);
+
+        JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 12));
+        footer.setOpaque(false);
+        JButton okBtn = new JButton("Go to Payments");
+        okBtn.setBackground(Theme.NAVY);
+        okBtn.setForeground(Color.WHITE);
+        okBtn.setFocusPainted(false);
+        okBtn.addActionListener(e -> {
+            dialog.dispose();
+            App.open(new PaymentPanel(conn, userId));
+        });
+        footer.add(okBtn);
+        dialog.add(footer, BorderLayout.SOUTH);
+        dialog.setVisible(true);
+    }
 }
