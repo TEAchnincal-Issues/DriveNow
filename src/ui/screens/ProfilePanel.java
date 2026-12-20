@@ -102,60 +102,16 @@ public class ProfilePanel extends JPanel {
     }
 
     private JComponent createNavLink(String text, String iconPath, Runnable open) {
-        JComponent item = createNavItem(text, iconPath, false);
+        JButton item = createNavItem(text, iconPath, false);
         item.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        if (item instanceof AbstractButton) {
-            ((AbstractButton) item).addActionListener(e -> open.run());
-        } else {
-            item.addMouseListener(new MouseAdapter() {
-                @Override
-                public void mouseClicked(MouseEvent e) {
-                    open.run();
-                }
-            });
-        }
+        item.addActionListener(e -> open.run());
         return item;
     }
 
-    private JComponent createNavItem(String text, String iconPath, boolean selected) {
-        if (isOwner) {
-            return createOwnerNavItem(text, iconPath, selected);
-        }
-        return createUserNavItem(text, iconPath, selected);
-    }
-
-    private JPanel createOwnerNavItem(String text, String iconPath, boolean selected) {
-        JPanel item = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0)) {
-            @Override
-            protected void paintComponent(Graphics g) {
-                if (selected) {
-                    Graphics2D g2 = (Graphics2D) g.create();
-                    g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                    g2.setColor(Theme.SELECTED);
-                    g2.fillRoundRect(0, 0, getWidth(), getHeight(), 12, 12);
-                    g2.dispose();
-                }
-                super.paintComponent(g);
-            }
-        };
-        item.setOpaque(false);
-        item.setPreferredSize(new Dimension(196, 46));
-        item.setMaximumSize(new Dimension(196, 46));
-        item.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
-        item.setAlignmentX(Component.LEFT_ALIGNMENT);
-        item.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-
-        JLabel icon = loadIconLabel(iconPath, 16, 16);
-        JLabel label = new JLabel(text);
-        label.setFont(font(selected ? Font.BOLD : Font.PLAIN, 14));
-        label.setForeground(selected ? Color.WHITE : new Color(0xD6E0EC));
-
-        item.add(icon);
-        item.add(label);
-        return item;
-    }
-
-    private JButton createUserNavItem(String text, String iconPath, boolean selected) {
+    private JButton createNavItem(String text, String iconPath, boolean selected) {
+        int height = isOwner ? 46 : 44;
+        int iconSize = isOwner ? 16 : 18;
+        int fontSize = isOwner ? 14 : 13;
         JButton item = new JButton(text) {
             @Override
             protected void paintComponent(Graphics g) {
@@ -173,15 +129,16 @@ public class ProfilePanel extends JPanel {
         item.setContentAreaFilled(false);
         item.setBorderPainted(false);
         item.setFocusPainted(false);
-        item.setPreferredSize(new Dimension(196, 44));
-        item.setMaximumSize(new Dimension(196, 44));
+        item.setPreferredSize(new Dimension(196, height));
+        item.setMaximumSize(new Dimension(196, height));
         item.setAlignmentX(Component.LEFT_ALIGNMENT);
         item.setHorizontalAlignment(SwingConstants.LEFT);
         item.setIconTextGap(12);
-        item.setFont(font(selected ? Font.BOLD : Font.PLAIN, 13));
-        item.setForeground(Color.WHITE);
+        item.setFont(font(selected ? Font.BOLD : Font.PLAIN, fontSize));
+        item.setForeground(selected || !isOwner ? Color.WHITE : new Color(0xD6E0EC));
         item.setBorder(BorderFactory.createEmptyBorder(0, 14, 0, 14));
-        item.setIcon(loadIconLabel(iconPath, 18, 18).getIcon());
+        item.setIcon(loadIcon(iconPath, iconSize, iconSize));
+        item.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         return item;
     }
 
@@ -612,13 +569,18 @@ public class ProfilePanel extends JPanel {
 
     private JLabel loadIconLabel(String path, int w, int h) {
         JLabel label = new JLabel();
-        File f = new File(path);
-        if (f.exists()) {
-            ImageIcon icon = new ImageIcon(path);
-            Image scaled = icon.getImage().getScaledInstance(w, h, Image.SCALE_SMOOTH);
-            label.setIcon(new ImageIcon(scaled));
-        }
+        label.setIcon(loadIcon(path, w, h));
         return label;
+    }
+
+    private Icon loadIcon(String path, int w, int h) {
+        File f = new File(path);
+        if (!f.exists()) {
+            return null;
+        }
+        ImageIcon icon = new ImageIcon(path);
+        Image scaled = icon.getImage().getScaledInstance(w, h, Image.SCALE_SMOOTH);
+        return new ImageIcon(scaled);
     }
 
     private String safeText(String text, String fallback) {
