@@ -13,12 +13,12 @@ public class ProfilePanel extends JPanel {
     private final Connection conn;
     private final String userId;
     private final boolean isOwner;
-    
+
     private String firstName = "";
     private String lastName = "";
     private String email = "-";
     private String phone = "-";
-    private String cityOrMemberSince = "-"; 
+    private String cityOrMemberSince = "-"; // City for an owner, Member since for a user
 
     public ProfilePanel(Connection conn, String userId) {
         this.conn = conn;
@@ -37,7 +37,6 @@ public class ProfilePanel extends JPanel {
         return new Font(Theme.FAMILY, style, size);
     }
 
-    // top bar 
     private JPanel createTopBar() {
         JPanel bar = new JPanel(new BorderLayout());
         bar.setBackground(Theme.NAVY);
@@ -59,11 +58,10 @@ public class ProfilePanel extends JPanel {
         return bar;
     }
 
-    // sidebar
     private JPanel createSidebar() {
         JPanel sidebar = new JPanel(new BorderLayout());
         sidebar.setBackground(Theme.NAVY);
-        sidebar.setPreferredSize(new Dimension(isOwner ? 220 : 216, 0));
+        sidebar.setPreferredSize(new Dimension(220, 0));
         sidebar.setBorder(BorderFactory.createEmptyBorder(18, 12, 18, 12));
 
         JPanel navGroup = new JPanel();
@@ -97,27 +95,37 @@ public class ProfilePanel extends JPanel {
     private JLabel createMenuLabel() {
         JLabel label = new JLabel("MENU");
         label.setFont(font(Font.BOLD, 10));
-        label.setForeground(new Color(0x7A8DA0));
-        label.setBorder(BorderFactory.createEmptyBorder(0, 10, 10, 0));
+        label.setForeground(isOwner ? new Color(0x7A8DA0) : Theme.MUTED);
+        label.setBorder(BorderFactory.createEmptyBorder(0, isOwner ? 10 : 12, 10, 0));
         label.setAlignmentX(Component.LEFT_ALIGNMENT);
         return label;
     }
 
-    // a sidebar item that opens its screen when clicked
-    private JPanel createNavLink(String text, String iconPath, Runnable open) {
-        JPanel item = createNavItem(text, iconPath, false);
+    private JComponent createNavLink(String text, String iconPath, Runnable open) {
+        JComponent item = createNavItem(text, iconPath, false);
         item.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        item.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent e) {
-                open.run();
-            }
-        });
+        if (item instanceof AbstractButton) {
+            ((AbstractButton) item).addActionListener(e -> open.run());
+        } else {
+            item.addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseClicked(MouseEvent e) {
+                    open.run();
+                }
+            });
+        }
         return item;
     }
 
-    private JPanel createNavItem(String text, String iconPath, boolean selected) {
-        JPanel item = new JPanel() {
+    private JComponent createNavItem(String text, String iconPath, boolean selected) {
+        if (isOwner) {
+            return createOwnerNavItem(text, iconPath, selected);
+        }
+        return createUserNavItem(text, iconPath, selected);
+    }
+
+    private JPanel createOwnerNavItem(String text, String iconPath, boolean selected) {
+        JPanel item = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0)) {
             @Override
             protected void paintComponent(Graphics g) {
                 if (selected) {
@@ -131,35 +139,52 @@ public class ProfilePanel extends JPanel {
             }
         };
         item.setOpaque(false);
-        int itemWidth = isOwner ? 196 : 192;
-        item.setPreferredSize(new Dimension(itemWidth, 46));
-        item.setMaximumSize(new Dimension(itemWidth, 46));
+        item.setPreferredSize(new Dimension(196, 46));
+        item.setMaximumSize(new Dimension(196, 46));
+        item.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
         item.setAlignmentX(Component.LEFT_ALIGNMENT);
-        if (isOwner) {
-            item.setLayout(new FlowLayout(FlowLayout.LEFT, 12, 0));
-            item.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
-        } else {
-            item.setLayout(new BoxLayout(item, BoxLayout.X_AXIS));
-            item.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 4));
-        }
+        item.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
         JLabel icon = loadIconLabel(iconPath, 16, 16);
         JLabel label = new JLabel(text);
-        label.setFont(font(Font.PLAIN, 14));
+        label.setFont(font(selected ? Font.BOLD : Font.PLAIN, 14));
         label.setForeground(selected ? Color.WHITE : new Color(0xD6E0EC));
 
         item.add(icon);
-        if (isOwner) {
-            item.add(label);
-        } else {
-            item.add(Box.createHorizontalStrut(8));
-            item.add(label);
-            item.add(Box.createHorizontalGlue());
-        }
+        item.add(label);
         return item;
     }
 
-    // logout button 
+    private JButton createUserNavItem(String text, String iconPath, boolean selected) {
+        JButton item = new JButton(text) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                if (selected) {
+                    Graphics2D g2 = (Graphics2D) g.create();
+                    g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                    g2.setColor(Theme.SELECTED);
+                    g2.fillRoundRect(0, 0, getWidth(), getHeight(), 12, 12);
+                    g2.dispose();
+                }
+                super.paintComponent(g);
+            }
+        };
+        item.setOpaque(false);
+        item.setContentAreaFilled(false);
+        item.setBorderPainted(false);
+        item.setFocusPainted(false);
+        item.setPreferredSize(new Dimension(196, 44));
+        item.setMaximumSize(new Dimension(196, 44));
+        item.setAlignmentX(Component.LEFT_ALIGNMENT);
+        item.setHorizontalAlignment(SwingConstants.LEFT);
+        item.setIconTextGap(12);
+        item.setFont(font(selected ? Font.BOLD : Font.PLAIN, 13));
+        item.setForeground(Color.WHITE);
+        item.setBorder(BorderFactory.createEmptyBorder(0, 14, 0, 14));
+        item.setIcon(loadIconLabel(iconPath, 18, 18).getIcon());
+        return item;
+    }
+
     private JPanel createLogout() {
         JPanel panel = new JPanel(new BorderLayout());
         panel.setOpaque(false);
@@ -180,7 +205,6 @@ public class ProfilePanel extends JPanel {
         return panel;
     }
 
-    // page heading and body layout
     private JPanel createMainPanel() {
         JPanel background = new JPanel(new BorderLayout()) {
             @Override
@@ -320,7 +344,6 @@ public class ProfilePanel extends JPanel {
         return b;
     }
 
-    // edit profile dialog
     private void openEditDialog() {
         JDialog dialog = new JDialog(SwingUtilities.getWindowAncestor(this),
                 "Edit Profile", Dialog.ModalityType.APPLICATION_MODAL);
@@ -418,7 +441,6 @@ public class ProfilePanel extends JPanel {
         return row;
     }
 
-    // database: save
     private boolean saveProfile(String first, String last, String email,
                                 String phone, String city) {
         if (conn == null || userId == null) {
@@ -482,7 +504,6 @@ public class ProfilePanel extends JPanel {
         }
     }
 
-    // database: read the profile and keep the values in the fields above
     private void loadProfile() {
         if (conn == null || userId == null) {
             return;
@@ -520,7 +541,6 @@ public class ProfilePanel extends JPanel {
         }
     }
 
-    //  painting classes 
     private class RoundedCard extends JPanel {
         RoundedCard() {
             setOpaque(false);
@@ -538,7 +558,6 @@ public class ProfilePanel extends JPanel {
         }
     }
 
-    // rounded button 
     private class RoundedButton extends JButton {
         private final Color fill;
         private final Color line;
@@ -590,6 +609,7 @@ public class ProfilePanel extends JPanel {
             super.paintComponent(g);
         }
     }
+
     private JLabel loadIconLabel(String path, int w, int h) {
         JLabel label = new JLabel();
         File f = new File(path);
