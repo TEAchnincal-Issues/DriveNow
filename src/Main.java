@@ -50,7 +50,9 @@ public class Main {
 
                 "UPDATE Payment SET payment_status = 'Paid' "
                         + "WHERE payment_method = 'Cash' AND payment_status = 'Pending' "
-                        + "AND Booking_ID IN (SELECT Booking_ID FROM Booking WHERE booking_status = 'Completed')",
+                        + "AND Booking_ID IN (SELECT Booking_ID FROM Booking "
+                        + "WHERE booking_status IN ('Confirmed', 'Active', 'Completed') "
+                        + "AND DATEADD(DAY, 1, start_datetime) <= GETDATE())",
 
                 "UPDATE v SET Availability = CASE "
                         + "WHEN v.Availability = 'Maintenance' THEN 'Maintenance' "
