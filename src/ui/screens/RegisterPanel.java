@@ -17,6 +17,7 @@ public class RegisterPanel extends JPanel {
     private Connection conn;
     public RegisterPanel(Connection conn, String userId) {
         this.conn = conn;
+        System.out.println("Connection: " + conn);
         setLayout(new BorderLayout());
         setBackground(Color.WHITE);
 
@@ -43,44 +44,42 @@ public class RegisterPanel extends JPanel {
         rightPanel.setLayout(new BoxLayout(rightPanel, BoxLayout.Y_AXIS));
         rightPanel.setBackground(Color.WHITE);
         rightPanel.setBorder(
-            BorderFactory.createEmptyBorder(25, 70, 25, 70)
+            BorderFactory.createEmptyBorder(25, 45, 25, 95)
         );
 
         // Title
         JLabel title = new JLabel("Create Account");
         title.setFont(new Font("Segoe UI", Font.BOLD, 28));
         title.setForeground(new Color(11, 31, 58));
-        title.setAlignmentX(Component.CENTER_ALIGNMENT);
+        title.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         // First Name
         JTextField firstNameField = new JTextField();
         styleTextField(firstNameField, "First Name");
-        firstNameField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
-        firstNameField.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JPanel firstNamePanel = createIconField(firstNameField, "\uD83D\uDC64");
+
 
         // Last Name
         JTextField lastNameField = new JTextField();
         styleTextField(lastNameField, "Last Name");
-        lastNameField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
-        lastNameField.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JPanel lastNamePanel = createIconField(lastNameField, "\uD83D\uDC64");
 
         // Email
         JTextField emailField = new JTextField();
         styleTextField(emailField, "Email Address");
-        emailField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
-        emailField.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JPanel emailPanel = createIconField(emailField, "\u2709");
 
         // Password
         JPasswordField passwordField = new JPasswordField();
         stylePasswordField(passwordField, "Password");
-        passwordField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
-        passwordField.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JPanel passwordPanel = createIconField(passwordField, "\uD83D\uDD12");
 
         // Confirm Password
         JPasswordField confirmPasswordField = new JPasswordField();
         stylePasswordField(confirmPasswordField, "Confirm Password");
-        confirmPasswordField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
-        confirmPasswordField.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JPanel confirmPasswordPanel =
+            createIconField(confirmPasswordField, "\uD83D\uDD12");
 
         // Account Type
         JPanel accountPanel = new JPanel(
@@ -121,17 +120,19 @@ public class RegisterPanel extends JPanel {
 
         JTextField dobField = new JTextField();
         styleTextField(dobField, "Date of Birth (YYYY-MM-DD)");
+        JPanel dobPanel = createIconField(dobField, "\uD83D\uDCC5");
 
         JTextField nationalIdField = new JTextField();
         styleTextField(nationalIdField, "National ID");
 
         JTextField phoneField = new JTextField();
         styleTextField(phoneField, "Phone Number");
+        JPanel phonePanel = createIconField(phoneField, "\u260E");
 
         userFieldsPanel.add(genderField);
-        userFieldsPanel.add(dobField);
+        userFieldsPanel.add(dobPanel);
         userFieldsPanel.add(nationalIdField);
-        userFieldsPanel.add(phoneField);
+        userFieldsPanel.add(phonePanel);
 
         // Owner Fields
         JPanel ownerFieldsPanel = new JPanel(
@@ -364,21 +365,21 @@ public class RegisterPanel extends JPanel {
 
  
         rightPanel.add(title);
-        rightPanel.add(Box.createVerticalStrut(9));
+        rightPanel.add(Box.createVerticalStrut(7));
 
-        rightPanel.add(firstNameField);
+        rightPanel.add(firstNamePanel);
         rightPanel.add(Box.createVerticalStrut(5));
 
-        rightPanel.add(lastNameField);
+        rightPanel.add(lastNamePanel);
         rightPanel.add(Box.createVerticalStrut(5));
 
-        rightPanel.add(emailField);
+        rightPanel.add(emailPanel);
         rightPanel.add(Box.createVerticalStrut(5));
 
-        rightPanel.add(passwordField);
+        rightPanel.add(passwordPanel);
         rightPanel.add(Box.createVerticalStrut(5));
 
-        rightPanel.add(confirmPasswordField);
+        rightPanel.add(confirmPasswordPanel);
         rightPanel.add(Box.createVerticalStrut(6));
 
         rightPanel.add(accountPanel);
@@ -393,20 +394,43 @@ public class RegisterPanel extends JPanel {
         rightPanel.add(loginLabel);
         /*-------------------------------------------------------------------------------------------------*/
         add(leftPanel, BorderLayout.WEST);
-
-        JScrollPane scrollPane = new JScrollPane(rightPanel);
-        scrollPane.setBorder(null);
-        scrollPane.setHorizontalScrollBarPolicy(
-            JScrollPane.HORIZONTAL_SCROLLBAR_NEVER
-        );
-        scrollPane.setVerticalScrollBarPolicy(
-            JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED
-        );
-
         add(rightPanel, BorderLayout.CENTER);
        
         
     }
+
+    private JPanel createIconField(JComponent field, String icon) {
+
+    JPanel panel = new JPanel(new BorderLayout(10, 0));
+    panel.setBackground(Color.WHITE);
+
+    panel.setBorder(
+        BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(
+                new Color(200, 210, 225), 1, true
+            ),
+            BorderFactory.createEmptyBorder(4, 12, 4, 12)
+        )
+    );
+
+    JLabel iconLabel = new JLabel(icon);
+    iconLabel.setFont(new Font("Segoe UI Symbol", Font.PLAIN, 20));
+    iconLabel.setForeground(new Color(16, 89, 184));
+
+    field.setFont(new Font("Segoe UI", Font.PLAIN, 15));
+    field.setBorder(null);
+    field.setOpaque(false);
+    field.setBackground(Color.WHITE);
+
+    panel.add(iconLabel, BorderLayout.WEST);
+    panel.add(field, BorderLayout.CENTER);
+
+    panel.setPreferredSize(new Dimension(400, 42));
+    panel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
+    panel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+    return panel;
+}
 
     private String hashPassword(String password) throws Exception {
     MessageDigest digest = MessageDigest.getInstance("SHA-256");

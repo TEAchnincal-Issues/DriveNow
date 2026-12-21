@@ -227,9 +227,9 @@ public class LoginPanel extends JPanel {
                     JOptionPane.showMessageDialog(this,"Login successful! Welcome.");
 
                     if (isUser) {
-                        App.open(new BrowseVehiclesPanel(conn, loggedInUserId));
+                        App.open(new ProfilePanel(conn, loggedInUserId));
                     } else {
-                        App.open(new OwnerDashboardPanel(conn, loggedInUserId));
+                        App.open(new ProfilePanel(conn, loggedInUserId));
                     }
 
                 } else {
