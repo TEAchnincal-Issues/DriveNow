@@ -94,7 +94,7 @@ public class BookingRequestsPanel extends JPanel {
                 () -> App.open(new OwnerVehiclesPanel(conn, ownerId))));
         navGroup.add(Box.createVerticalStrut(8));
         navGroup.add(createNavItem("Booking Requests", "images/icons/card.png", true,
-                () -> App.open(new BookingRequestsPanel(conn, ownerId))));
+                fetchPendingCount(), () -> App.open(new BookingRequestsPanel(conn, ownerId))));
 
         sidebar.add(navGroup, BorderLayout.NORTH);
         sidebar.add(buildUserBlock(), BorderLayout.SOUTH);
@@ -102,6 +102,10 @@ public class BookingRequestsPanel extends JPanel {
     }
 
     private JPanel createNavItem(String text, String iconPath, boolean selected, Runnable onClick) {
+        return createNavItem(text, iconPath, selected, 0, onClick);
+    }
+
+    private JPanel createNavItem(String text, String iconPath, boolean selected, int badgeCount, Runnable onClick) {
         JPanel item = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0)) {
             @Override
             protected void paintComponent(Graphics g) {
@@ -129,6 +133,24 @@ public class BookingRequestsPanel extends JPanel {
 
         item.add(icon);
         item.add(label);
+
+        if (badgeCount > 0) {
+            JLabel badge = new JLabel(String.valueOf(badgeCount), SwingConstants.CENTER) {
+                @Override
+                protected void paintComponent(Graphics g) {
+                    Graphics2D g2 = (Graphics2D) g.create();
+                    g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                    g2.setColor(new Color(0xD32F2F));
+                    g2.fillOval(0, 0, getWidth(), getHeight());
+                    g2.dispose();
+                    super.paintComponent(g);
+                }
+            };
+            badge.setPreferredSize(new Dimension(20, 20));
+            badge.setFont(new Font(Theme.FAMILY, Font.BOLD, 10));
+            badge.setForeground(Color.WHITE);
+            item.add(badge);
+        }
 
         item.addMouseListener(new MouseAdapter() {
             @Override
@@ -414,7 +436,7 @@ public class BookingRequestsPanel extends JPanel {
         JPanel rightPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 4));
         rightPanel.setOpaque(false);
 
-        String priceText = totalCost != null ? "$" + totalCost.stripTrailingZeros().toPlainString() : "$0";
+        String priceText = totalCost != null ? totalCost.stripTrailingZeros().toPlainString() + " EGP" : "0 EGP";
         JLabel priceLabel = new JLabel(priceText);
         priceLabel.setFont(new Font(Theme.FAMILY, Font.BOLD, 15));
         priceLabel.setForeground(Theme.NAVY);
@@ -429,7 +451,7 @@ public class BookingRequestsPanel extends JPanel {
             approveBtn.setFocusPainted(false);
             approveBtn.setBorder(new EmptyBorder(8, 18, 8, 18));
             approveBtn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            approveBtn.addActionListener(e -> approveBooking(bookingId, vehicleId));
+            approveBtn.addActionListener(e -> approveBooking(bookingId, vehicleId, startTs, endTs));
 
             JButton declineBtn = new JButton("Decline");
             declineBtn.setFont(new Font(Theme.FAMILY, Font.BOLD, 12));
@@ -448,7 +470,10 @@ public class BookingRequestsPanel extends JPanel {
         } else {
             JLabel statusBadge = new JLabel(status);
             statusBadge.setFont(new Font(Theme.FAMILY, Font.BOLD, 12));
-            statusBadge.setForeground("Confirmed".equalsIgnoreCase(status)
+            boolean isPositiveStatus = "Confirmed".equalsIgnoreCase(status)
+                    || "Active".equalsIgnoreCase(status)
+                    || "Completed".equalsIgnoreCase(status);
+            statusBadge.setForeground(isPositiveStatus
                     ? new Color(0x1B7A3E)
                     : new Color(0xC62828));
             statusBadge.setBorder(new EmptyBorder(6, 12, 6, 12));
@@ -460,34 +485,67 @@ public class BookingRequestsPanel extends JPanel {
         return card;
     }
 
-    private void approveBooking(String bookingId, String vehicleId) {
+    private void approveBooking(String bookingId, String vehicleId, Timestamp startTs, Timestamp endTs) {
         if (conn == null) {
             return;
         }
 
+        Timestamp now = new Timestamp(System.currentTimeMillis());
+        boolean isCurrentlyActive = startTs != null && endTs != null
+                && !now.before(startTs) && !now.after(endTs);
+
         String updateBookingSql = "UPDATE BOOKING SET booking_status = 'Confirmed' WHERE Booking_ID = ?";
         String updateVehicleSql = "UPDATE Vehicle SET Availability = 'Rented' WHERE Vehicle_ID = ?";
         String updatePaymentSql = "UPDATE Payment SET payment_status = 'Paid' WHERE Booking_ID = ?";
+        String cancelOverlapPaymentsSql =
+                "UPDATE Payment SET payment_status = 'Canceled' " +
+                "WHERE Booking_ID IN (" +
+                "  SELECT Booking_ID FROM BOOKING " +
+                "  WHERE vehicle_id = ? AND Booking_ID <> ? AND booking_status = 'Pending' " +
+                "  AND start_datetime <= ? AND end_datetime >= ?" +
+                ")";
+        String cancelOverlapBookingsSql =
+                "UPDATE BOOKING SET booking_status = 'Cancelled' " +
+                "WHERE vehicle_id = ? AND Booking_ID <> ? AND booking_status = 'Pending' " +
+                "AND start_datetime <= ? AND end_datetime >= ?";
 
         try {
             conn.setAutoCommit(false);
 
             try (PreparedStatement psBooking = conn.prepareStatement(updateBookingSql);
                  PreparedStatement psVehicle = conn.prepareStatement(updateVehicleSql);
-                 PreparedStatement psPayment = conn.prepareStatement(updatePaymentSql)) {
+                 PreparedStatement psPayment = conn.prepareStatement(updatePaymentSql);
+                 PreparedStatement psOverlapPay = conn.prepareStatement(cancelOverlapPaymentsSql);
+                 PreparedStatement psOverlapBook = conn.prepareStatement(cancelOverlapBookingsSql)) {
 
                 psBooking.setString(1, bookingId);
                 psBooking.executeUpdate();
 
-                psVehicle.setString(1, vehicleId);
-                psVehicle.executeUpdate();
+                if (isCurrentlyActive) {
+                    psVehicle.setString(1, vehicleId);
+                    psVehicle.executeUpdate();
+                }
 
                 psPayment.setString(1, bookingId);
                 psPayment.executeUpdate();
 
+                psOverlapPay.setString(1, vehicleId);
+                psOverlapPay.setString(2, bookingId);
+                psOverlapPay.setTimestamp(3, endTs);
+                psOverlapPay.setTimestamp(4, startTs);
+                psOverlapPay.executeUpdate();
+
+                psOverlapBook.setString(1, vehicleId);
+                psOverlapBook.setString(2, bookingId);
+                psOverlapBook.setTimestamp(3, endTs);
+                psOverlapBook.setTimestamp(4, startTs);
+                int autoRejected = psOverlapBook.executeUpdate();
+
                 conn.commit();
-                JOptionPane.showMessageDialog(this, "Booking approved successfully.",
-                        "Success", JOptionPane.INFORMATION_MESSAGE);
+                String msg = autoRejected > 0
+                        ? "Booking approved. " + autoRejected + " conflicting request(s) automatically declined."
+                        : "Booking approved successfully.";
+                JOptionPane.showMessageDialog(this, msg, "Success", JOptionPane.INFORMATION_MESSAGE);
                 loadRequests();
             } catch (SQLException ex) {
                 conn.rollback();
@@ -509,17 +567,37 @@ public class BookingRequestsPanel extends JPanel {
             return;
         }
 
-        String sql = "UPDATE BOOKING SET booking_status = 'Cancelled' WHERE Booking_ID = ?";
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, bookingId);
-            ps.executeUpdate();
+        String updateBookingSql = "UPDATE BOOKING SET booking_status = 'Cancelled' WHERE Booking_ID = ?";
+        String updatePaymentSql = "UPDATE Payment SET payment_status = 'Canceled' WHERE Booking_ID = ?";
 
-            JOptionPane.showMessageDialog(this, "Booking declined.",
-                    "Updated", JOptionPane.INFORMATION_MESSAGE);
-            loadRequests();
+        try {
+            conn.setAutoCommit(false);
+
+            try (PreparedStatement psBooking = conn.prepareStatement(updateBookingSql);
+                 PreparedStatement psPayment = conn.prepareStatement(updatePaymentSql)) {
+
+                psBooking.setString(1, bookingId);
+                psBooking.executeUpdate();
+
+                psPayment.setString(1, bookingId);
+                psPayment.executeUpdate();
+
+                conn.commit();
+                JOptionPane.showMessageDialog(this, "Booking declined.",
+                        "Updated", JOptionPane.INFORMATION_MESSAGE);
+                loadRequests();
+            } catch (SQLException ex) {
+                conn.rollback();
+                throw ex;
+            }
         } catch (SQLException ex) {
             JOptionPane.showMessageDialog(this, "Failed to decline booking: " + ex.getMessage(),
                     "Database Error", JOptionPane.ERROR_MESSAGE);
+        } finally {
+            try {
+                conn.setAutoCommit(true);
+            } catch (SQLException ignored) {
+            }
         }
     }
 
@@ -554,6 +632,25 @@ public class BookingRequestsPanel extends JPanel {
         SimpleDateFormat dayFmt = new SimpleDateFormat("dd");
         SimpleDateFormat fullFmt = new SimpleDateFormat("dd MMMM yyyy");
         return dayFmt.format(start) + " - " + fullFmt.format(end);
+    }
+
+    private int fetchPendingCount() {
+        if (conn == null || ownerId == null || ownerId.trim().isEmpty()) {
+            return 0;
+        }
+        String sql = "SELECT COUNT(*) FROM BOOKING b " +
+                "INNER JOIN Vehicle v ON b.vehicle_id = v.Vehicle_ID " +
+                "WHERE v.owner_id = ? AND b.booking_status = 'Pending'";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, ownerId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
+        } catch (SQLException ignored) {
+        }
+        return 0;
     }
 
     private String fetchOwnerName() {
