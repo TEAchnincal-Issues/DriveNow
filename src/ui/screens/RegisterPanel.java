@@ -395,8 +395,9 @@ public class RegisterPanel extends JPanel {
         /*-------------------------------------------------------------------------------------------------*/
         add(leftPanel, BorderLayout.WEST);
         add(rightPanel, BorderLayout.CENTER);
-       
-        
+        SwingUtilities.invokeLater(() -> {
+        requestFocusInWindow();
+        });
     }
 
     private JPanel createIconField(JComponent field, String icon) {
