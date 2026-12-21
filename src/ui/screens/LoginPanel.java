@@ -11,7 +11,6 @@ import java.sql.Connection;
 // JDBC
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.security.MessageDigest;
 import java.nio.charset.StandardCharsets;
 
@@ -29,8 +28,7 @@ public class LoginPanel extends JPanel {
         JPanel leftPanel = new JPanel(new BorderLayout());
         leftPanel.setBackground(new Color(11, 31, 58));
         leftPanel.setPreferredSize(new Dimension(400,600));
-        ImageIcon carImageIcon = new ImageIcon("../images/login_car.jpeg");
-        
+        ImageIcon carImageIcon = new ImageIcon("images/login_car.jpeg");        
         Image scaledImage = carImageIcon.getImage().getScaledInstance(
         400, 600, Image.SCALE_SMOOTH
         );
