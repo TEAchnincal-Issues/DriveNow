@@ -17,6 +17,8 @@ import java.util.Map;
 
 public class BookingRequestsPanel extends JPanel {
 
+    private static final String STATUS_CANCELLED = "Cancelled";
+
     private final Connection conn;
     private final String ownerId;
 
@@ -329,7 +331,10 @@ public class BookingRequestsPanel extends JPanel {
         );
 
         String dbStatus = mapFilterToDbStatus(currentFilter);
-        if (dbStatus != null) {
+        boolean isApprovedFilter = "Approved".equals(currentFilter);
+        if (isApprovedFilter) {
+            sql.append("AND b.booking_status IN ('Confirmed', 'Active', 'Completed') ");
+        } else if (dbStatus != null) {
             sql.append("AND b.booking_status = ? ");
         }
         sql.append("ORDER BY b.Booking_Number DESC");
@@ -337,7 +342,7 @@ public class BookingRequestsPanel extends JPanel {
         int count = 0;
         try (PreparedStatement ps = conn.prepareStatement(sql.toString())) {
             ps.setString(1, ownerId);
-            if (dbStatus != null) {
+            if (!isApprovedFilter && dbStatus != null) {
                 ps.setString(2, dbStatus);
             }
 
@@ -490,22 +495,20 @@ public class BookingRequestsPanel extends JPanel {
             return;
         }
 
-        Timestamp now = new Timestamp(System.currentTimeMillis());
-        boolean isCurrentlyActive = startTs != null && endTs != null
-                && !now.before(startTs) && !now.after(endTs);
+        boolean isCurrentlyActive = isBookingActiveNow(startTs, endTs);
 
         String updateBookingSql = "UPDATE BOOKING SET booking_status = 'Confirmed' WHERE Booking_ID = ?";
         String updateVehicleSql = "UPDATE Vehicle SET Availability = 'Rented' WHERE Vehicle_ID = ?";
         String updatePaymentSql = "UPDATE Payment SET payment_status = 'Paid' WHERE Booking_ID = ?";
         String cancelOverlapPaymentsSql =
-                "UPDATE Payment SET payment_status = 'Canceled' " +
+                "UPDATE Payment SET payment_status = '" + STATUS_CANCELLED + "' " +
                 "WHERE Booking_ID IN (" +
                 "  SELECT Booking_ID FROM BOOKING " +
                 "  WHERE vehicle_id = ? AND Booking_ID <> ? AND booking_status = 'Pending' " +
                 "  AND start_datetime <= ? AND end_datetime >= ?" +
                 ")";
         String cancelOverlapBookingsSql =
-                "UPDATE BOOKING SET booking_status = 'Cancelled' " +
+                "UPDATE BOOKING SET booking_status = '" + STATUS_CANCELLED + "' " +
                 "WHERE vehicle_id = ? AND Booking_ID <> ? AND booking_status = 'Pending' " +
                 "AND start_datetime <= ? AND end_datetime >= ?";
 
@@ -562,13 +565,21 @@ public class BookingRequestsPanel extends JPanel {
         }
     }
 
+    private boolean isBookingActiveNow(Timestamp startTs, Timestamp endTs) {
+        if (startTs == null || endTs == null) {
+            return false;
+        }
+        Timestamp now = new Timestamp(System.currentTimeMillis());
+        return !now.before(startTs) && !now.after(endTs);
+    }
+
     private void rejectBooking(String bookingId) {
         if (conn == null) {
             return;
         }
 
-        String updateBookingSql = "UPDATE BOOKING SET booking_status = 'Cancelled' WHERE Booking_ID = ?";
-        String updatePaymentSql = "UPDATE Payment SET payment_status = 'Canceled' WHERE Booking_ID = ?";
+        String updateBookingSql = "UPDATE BOOKING SET booking_status = '" + STATUS_CANCELLED + "' WHERE Booking_ID = ?";
+        String updatePaymentSql = "UPDATE Payment SET payment_status = '" + STATUS_CANCELLED + "' WHERE Booking_ID = ?";
 
         try {
             conn.setAutoCommit(false);
@@ -619,7 +630,7 @@ public class BookingRequestsPanel extends JPanel {
             case "Approved":
                 return "Confirmed";
             case "Declined":
-                return "Cancelled";
+                return STATUS_CANCELLED;
             default:
                 return null;
         }
