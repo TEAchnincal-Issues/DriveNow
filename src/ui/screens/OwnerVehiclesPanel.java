@@ -93,7 +93,7 @@ public class OwnerVehiclesPanel extends JPanel {
                 () -> App.open(new OwnerVehiclesPanel(conn, userId))));
         navGroup.add(Box.createVerticalStrut(8));
         navGroup.add(createNavItem("Booking Requests", "images/icons/card.png", false,
-                () -> App.open(new BookingRequestsPanel(conn, userId))));
+                fetchPendingCount(), () -> App.open(new BookingRequestsPanel(conn, userId))));
 
         sidebar.add(navGroup, BorderLayout.NORTH);
         sidebar.add(buildUserBlock(), BorderLayout.SOUTH);
@@ -101,6 +101,10 @@ public class OwnerVehiclesPanel extends JPanel {
     }
 
     private JPanel createNavItem(String text, String iconPath, boolean selected, Runnable onClick) {
+        return createNavItem(text, iconPath, selected, 0, onClick);
+    }
+
+    private JPanel createNavItem(String text, String iconPath, boolean selected, int badgeCount, Runnable onClick) {
         JPanel item = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0)) {
             @Override
             protected void paintComponent(Graphics g) {
@@ -128,6 +132,23 @@ public class OwnerVehiclesPanel extends JPanel {
 
         item.add(icon);
         item.add(label);
+        if (badgeCount > 0) {
+            JLabel badge = new JLabel(String.valueOf(badgeCount), SwingConstants.CENTER) {
+                @Override
+                protected void paintComponent(Graphics g) {
+                    Graphics2D g2 = (Graphics2D) g.create();
+                    g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                    g2.setColor(new Color(0xD32F2F));
+                    g2.fillOval(0, 0, getWidth(), getHeight());
+                    g2.dispose();
+                    super.paintComponent(g);
+                }
+            };
+            badge.setPreferredSize(new Dimension(20, 20));
+            badge.setFont(new Font(Theme.FAMILY, Font.BOLD, 10));
+            badge.setForeground(Color.WHITE);
+            item.add(badge);
+        }
 
         item.addMouseListener(new MouseAdapter() {
             @Override
@@ -136,6 +157,25 @@ public class OwnerVehiclesPanel extends JPanel {
             }
         });
         return item;
+    }
+
+    private int fetchPendingCount() {
+        if (conn == null || userId == null || userId.trim().isEmpty()) {
+            return 0;
+        }
+        String sql = "SELECT COUNT(*) FROM BOOKING b "
+                + "INNER JOIN Vehicle v ON b.vehicle_id = v.Vehicle_ID "
+                + "WHERE v.owner_id = ? AND b.booking_status = 'Pending'";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
+        } catch (SQLException ignored) {
+        }
+        return 0;
     }
 
     private JPanel buildUserBlock() {
