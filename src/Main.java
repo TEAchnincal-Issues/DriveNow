@@ -57,7 +57,9 @@ public class Main {
                 "UPDATE v SET Availability = CASE "
                         + "WHEN v.Availability = 'Maintenance' THEN 'Maintenance' "
                         + "WHEN EXISTS (SELECT 1 FROM Booking b WHERE b.vehicle_id = v.Vehicle_ID "
-                        + "AND b.booking_status = 'Active') THEN 'Rented' "
+                        + "AND b.booking_status IN ('Active', 'Confirmed') "
+                        + "AND b.start_datetime <= GETDATE() AND b.end_datetime >= GETDATE()) "
+                        + "THEN 'Rented' "
                         + "ELSE 'Available' END "
                         + "FROM Vehicle v"
         };
@@ -75,3 +77,4 @@ public class Main {
         }
     }
 }
+
