@@ -72,9 +72,9 @@ public class Main {
                     System.err.println("Status sync skipped: " + ex.getMessage());
                 }
             }
-        } catch (SQLException ex) {
-            System.err.println("Status sync failed: " + ex.getMessage());
-        }
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }  
     }
 }
 

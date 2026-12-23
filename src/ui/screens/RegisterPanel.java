@@ -624,7 +624,7 @@ public class RegisterPanel extends JPanel {
             public void focusGained(java.awt.event.FocusEvent e) {
                 if (new String(field.getPassword()).equals(placeholder)) {
                     field.setText("");
-                    field.setEchoChar('•');
+                    field.setEchoChar('*');
                     field.setForeground(Color.BLACK);
                 }
             }
