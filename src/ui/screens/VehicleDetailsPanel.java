@@ -636,6 +636,9 @@ public class VehicleDetailsPanel extends JPanel {
     actions.setBackground(new Color(0xF8FAFC));
     JButton cancelBtn = new JButton("Cancel");
     JButton continueBtn = new JButton("Continue");
+    continueBtn.setUI(new javax.swing.plaf.basic.BasicButtonUI());
+    continueBtn.setOpaque(true);
+    continueBtn.setContentAreaFilled(true);
     continueBtn.setBackground(Theme.NAVY);
     continueBtn.setForeground(Color.WHITE);
     continueBtn.setFocusPainted(false);
@@ -721,6 +724,9 @@ public class VehicleDetailsPanel extends JPanel {
         JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 12));
         footer.setOpaque(false);
         JButton okBtn = new JButton("Go to Payments");
+        okBtn.setUI(new javax.swing.plaf.basic.BasicButtonUI());
+        okBtn.setOpaque(true);
+        okBtn.setContentAreaFilled(true);
         okBtn.setBackground(Theme.NAVY);
         okBtn.setForeground(Color.WHITE);
         okBtn.setFocusPainted(false);

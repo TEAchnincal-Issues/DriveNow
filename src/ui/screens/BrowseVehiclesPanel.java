@@ -329,9 +329,12 @@ public class BrowseVehiclesPanel extends JPanel {
     cardsGrid.removeAll();
     String query = brandQuery==null?"":brandQuery.trim();
     if (query.equals("Search by brand...")) query = "";
-    String sql="SELECT Vehicle_ID, Brand, Model, Price_Per_Day, Image_Path " 
-    + "FROM Vehicle WHERE Availability = 'Available' " + (query.isEmpty() ? "" : "AND Brand LIKE ? ")
-    + "ORDER BY Vehicle_Number ASC";
+   String sql = "SELECT v.Vehicle_ID, v.Brand, v.Model, v.Price_Per_Day, v.Image_Path, o.City "
+           + "FROM Vehicle v "
+           + "LEFT JOIN Owner o ON v.owner_id = o.Owner_ID "
+           + "WHERE v.Availability = 'Available' "
+           + (query.isEmpty() ? "" : "AND v.Brand LIKE ? ")
+           + "ORDER BY v.Vehicle_Number ASC";
     try(PreparedStatement ps=conn.prepareStatement(sql)) {
         if (!query.isEmpty())  ps.setString(1, "%" + query + "%");
     try(ResultSet rs=ps.executeQuery()) {
@@ -343,7 +346,8 @@ public class BrowseVehiclesPanel extends JPanel {
             String model = rs.getString("Model");
             int price = rs.getInt("Price_Per_Day");
             String imagePath = rs.getString("Image_Path");
-            cardsGrid.add(createVehicleCard(id, brand, model, price, imagePath));
+            String city = rs.getString("City");
+            cardsGrid.add(createVehicleCard(id, brand, model, price, imagePath, city));
         }
         if (!any) {
             JLabel empty = new JLabel("No matching vehicles found.");
@@ -365,7 +369,7 @@ public class BrowseVehiclesPanel extends JPanel {
     cardsGrid.revalidate();
     cardsGrid.repaint();
   }
-  private JPanel createVehicleCard(String vehicleId, String brand, String model, int price, String imagePath) {
+  private JPanel createVehicleCard(String vehicleId, String brand, String model, int price, String imagePath, String city) {
     JPanel card=new JPanel(new BorderLayout(0, 12)) {
         @Override
         protected void paintComponent(Graphics g) {
@@ -391,9 +395,16 @@ public class BrowseVehiclesPanel extends JPanel {
     JPanel info=new JPanel();
     info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
     info.setOpaque(false);
+    JPanel name_city=new JPanel(new BorderLayout());
     JLabel nameLbl = new JLabel(brand + " " + model);
     nameLbl.setFont(new Font(Theme.FAMILY, Font.BOLD, 15));
     nameLbl.setForeground(Theme.NAVY);
+    String displayCity = (city != null && !city.isBlank()) ? city.trim() : "Location not specified";
+    JLabel cityLbl = new JLabel(displayCity);
+    cityLbl.setFont(new Font(Theme.FAMILY, Font.PLAIN, 12));
+    cityLbl.setForeground(Theme.SUBTITLE);
+    cityLbl.setAlignmentX(Component.LEFT_ALIGNMENT);
+     cityLbl.setBorder(new EmptyBorder(2, 0, 2, 0));
     JPanel priceRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 4));
     priceRow.setOpaque(false);
     priceRow.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -405,10 +416,13 @@ public class BrowseVehiclesPanel extends JPanel {
     perDayLbl.setForeground(Theme.SUBTITLE);
     priceRow.add(priceLbl);
     priceRow.add(perDayLbl);
-    nameLbl.setAlignmentX(Component.LEFT_ALIGNMENT);
-    info.add(nameLbl);
+    name_city.setAlignmentX(Component.LEFT_ALIGNMENT);
+    name_city.setOpaque(false);
+    name_city.add(nameLbl,BorderLayout.WEST);
+    name_city.add(cityLbl,BorderLayout.EAST);
+    info.add(name_city);
     info.add(priceRow);
-    
+      
     JButton detailsBtn = new JButton("View Details") {
         @Override
         protected void paintComponent(Graphics g) {
