@@ -97,7 +97,7 @@ public class UserSidePanel extends JPanel {
     }
 
     // one booking row
-    private JPanel bookingRow(String name, String dates, String price, String status, String path) {
+    private JPanel bookingRow(String name, String dates, String price, String status, String path, String contact) {
         Round row = new Round(Color.WHITE, Theme.CARD_BORDER, 12);
         row.setLayout(new BorderLayout(12, 0));
         row.setBorder(BorderFactory.createEmptyBorder(10, 12, 10, 12));
@@ -117,6 +117,10 @@ public class UserSidePanel extends JPanel {
         mid.add(n);
         mid.add(Box.createVerticalStrut(4));
         mid.add(d);
+        if (!contact.isEmpty()) {
+            mid.add(Box.createVerticalStrut(2));
+            mid.add(text(contact, Theme.SUBTITLE, Font.PLAIN, 13));
+        }
         row.add(mid, BorderLayout.CENTER);
 
         JPanel right = new JPanel();
@@ -193,7 +197,7 @@ public class UserSidePanel extends JPanel {
         boolean any = false;
         for (String[] r : data) {
             if (matches(r[3])) {
-                list.add(bookingRow(r[0], r[1], r[2], r[3], r[4]));
+                list.add(bookingRow(r[0], r[1], r[2], r[3], r[4], r[5]));
                 any = true;
             }
         }
@@ -208,8 +212,8 @@ public class UserSidePanel extends JPanel {
         list.repaint();
     }
 
-    private void addRow(String name, String dates, String price, String status, String path) {
-        data.add(new String[]{name, dates, price, status, path});
+    private void addRow(String name, String dates, String price, String status, String path, String contact) {
+        data.add(new String[]{name, dates, price, status, path, contact});
     }
 
     // reading the bookings from the database
@@ -218,8 +222,12 @@ public class UserSidePanel extends JPanel {
             return;
         }
         String sql = "SELECT v.Brand + ' ' + v.Model, b.start_datetime, b.end_datetime, "
-                + "b.total_cost, b.booking_status, v.Image_Path "
+                + "b.total_cost, b.booking_status, v.Image_Path, "
+                + "o.City, o.Street, o.Building_No, p.Phone_Number "
                 + "FROM Booking b JOIN Vehicle v ON v.Vehicle_ID = b.vehicle_id "
+                + "LEFT JOIN Owner o ON o.Owner_ID = v.owner_id "
+                + "LEFT JOIN (SELECT Owner_ID, MIN(Phone_Number) AS Phone_Number "
+                + "FROM Owner_Phone GROUP BY Owner_ID) p ON p.Owner_ID = o.Owner_ID "
                 + "WHERE b.user_id = ? ORDER BY b.start_datetime DESC";
         SimpleDateFormat f = new SimpleDateFormat("d MMM");
         SimpleDateFormat y = new SimpleDateFormat("yyyy");
@@ -233,11 +241,39 @@ public class UserSidePanel extends JPanel {
                         e.toLocalDateTime().toLocalDate()) + 1;
                 String dates = f.format(s) + " - " + f.format(e) + " " + y.format(e)
                         + " \u00b7 " + days + " days";
-                addRow(rs.getString(1), dates, String.format("%,d EGP", rs.getInt(4)), rs.getString(5), rs.getString(6));
+                String status = rs.getString(5);
+                String contact = "";
+                if ("Confirmed".equals(status) || "Active".equals(status) || "Completed".equals(status)) {
+                    contact = ownerContact(rs.getString(7), rs.getString(8), rs.getObject(9), rs.getString(10));
+                }
+                addRow(rs.getString(1), dates, String.format("%,d EGP", rs.getInt(4)), status, rs.getString(6), contact);
             }
         } catch (Exception ex) {
-            addRow("No bookings yet", "-", "-", "-", "");
+            addRow("No bookings yet", "-", "-", "-", "", "");
         }
+    }
+
+    // the owner's phone and address, shown only once a booking is approved
+    private String ownerContact(String city, String street, Object building, String phone) {
+        String where = "";
+        if (city != null && !city.trim().isEmpty()) {
+            where = city.trim();
+        }
+        if (street != null && !street.trim().isEmpty()) {
+            where = where.isEmpty() ? street.trim() : where + ", " + street.trim();
+        }
+        if (building != null && !building.toString().trim().isEmpty()) {
+            String no = building.toString().trim();
+            where = where.isEmpty() ? "Bldg " + no : where + ", Bldg " + no;
+        }
+        boolean hasPhone = phone != null && !phone.trim().isEmpty();
+        if (hasPhone && !where.isEmpty()) {
+            return phone.trim() + " \u00b7 " + where;
+        }
+        if (hasPhone) {
+            return phone.trim();
+        }
+        return where;
     }
 
     private class ListPanel extends JPanel implements Scrollable {
