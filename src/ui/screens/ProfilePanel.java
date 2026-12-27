@@ -75,8 +75,9 @@ public class ProfilePanel extends JPanel {
             navGroup.add(createNavLink("Manage Vehicles", "images/icons/car.png",
                     () -> App.open(new OwnerVehiclesPanel(conn, userId))));
             navGroup.add(Box.createVerticalStrut(8));
-            navGroup.add(createNavLink("Booking Requests", "images/icons/card.png",
-                    () -> App.open(new BookingRequestsPanel(conn, userId))));
+            JButton bookingLink = createNavItem("Booking Requests", "images/icons/card.png", false, fetchPendingCount());
+            bookingLink.addActionListener(e -> App.open(new BookingRequestsPanel(conn, userId)));
+            navGroup.add(bookingLink);
         } else {
             navGroup.add(createNavLink("Browse Vehicles", "images/icons/car.png",
                     () -> App.open(new BrowseVehiclesPanel(conn, userId))));
@@ -109,6 +110,10 @@ public class ProfilePanel extends JPanel {
     }
 
     private JButton createNavItem(String text, String iconPath, boolean selected) {
+        return createNavItem(text, iconPath, selected, 0);
+    }
+
+    private JButton createNavItem(String text, String iconPath, boolean selected, int badgeCount) {
         int height = isOwner ? 46 : 44;
         int iconSize = isOwner ? 16 : 18;
         int fontSize = isOwner ? 14 : 13;
@@ -123,6 +128,18 @@ public class ProfilePanel extends JPanel {
                     g2.dispose();
                 }
                 super.paintComponent(g);
+                if (badgeCount > 0) {
+                    Graphics2D g3 = (Graphics2D) g.create();
+                    g3.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                    String count = String.valueOf(badgeCount);
+                    int x = getWidth() - 34, y = (getHeight() - 20) / 2;
+                    g3.setColor(new Color(0xD32F2F));
+                    g3.fillOval(x, y, 20, 20);
+                    g3.setFont(font(Font.BOLD, 10));
+                    g3.setColor(Color.WHITE);
+                    g3.drawString(count, x + 10 - g3.getFontMetrics().stringWidth(count) / 2, y + 13);
+                    g3.dispose();
+                }
             }
         };
         item.setOpaque(false);
@@ -140,6 +157,25 @@ public class ProfilePanel extends JPanel {
         item.setIcon(loadIcon(iconPath, iconSize, iconSize));
         item.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         return item;
+    }
+
+    private int fetchPendingCount() {
+        if (conn == null || userId == null || userId.trim().isEmpty()) {
+            return 0;
+        }
+        String sql = "SELECT COUNT(*) FROM BOOKING b " +
+                "INNER JOIN Vehicle v ON b.vehicle_id = v.Vehicle_ID " +
+                "WHERE v.owner_id = ? AND b.booking_status = 'Pending'";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
+        } catch (SQLException ignored) {
+        }
+        return 0;
     }
 
     private JPanel createLogout() {
