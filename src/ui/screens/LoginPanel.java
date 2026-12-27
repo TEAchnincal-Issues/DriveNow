@@ -27,16 +27,27 @@ public class LoginPanel extends JPanel {
 
         JPanel leftPanel = new JPanel(new BorderLayout());
         leftPanel.setBackground(new Color(11, 31, 58));
-        leftPanel.setPreferredSize(new Dimension(400,600));
-        ImageIcon carImageIcon = new ImageIcon("images/login_car.jpeg");        
-        Image scaledImage = carImageIcon.getImage().getScaledInstance(
-        400, 600, Image.SCALE_SMOOTH
-        );
-        
-        JLabel  carLabel = new JLabel  (new ImageIcon(scaledImage));
-        carLabel.setHorizontalAlignment(JLabel .CENTER);
+
+        ImageIcon carImageIcon = new ImageIcon("images/login_car.jpeg");
+
+        JLabel carLabel = new JLabel();
+        carLabel.setHorizontalAlignment(JLabel.CENTER);
+
         leftPanel.add(carLabel, BorderLayout.CENTER);
 
+        leftPanel.addComponentListener(new java.awt.event.ComponentAdapter() {
+            public void componentResized(java.awt.event.ComponentEvent e) {
+
+                Image scaledImage = carImageIcon.getImage().getScaledInstance(
+                        leftPanel.getWidth(),
+                        leftPanel.getHeight(),
+                        Image.SCALE_SMOOTH
+                );
+
+                carLabel.setIcon(new ImageIcon(scaledImage));
+            }
+        });
+        leftPanel.add(carLabel, BorderLayout.CENTER);
         /*-------------------------------------------------------------*/
         
         JPanel rightPanel = new JPanel(new GridLayout(7, 1, 10, 10));
@@ -94,6 +105,11 @@ public class LoginPanel extends JPanel {
 
         emailPanel.add(emailIcon, BorderLayout.WEST);
         emailPanel.add(emailField, BorderLayout.CENTER);
+        emailPanel.setPreferredSize(new Dimension(450, 55));
+
+        JPanel emailWrapper = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+        emailWrapper.setBackground(Color.WHITE);
+        emailWrapper.add(emailPanel);
 
         // Password
         JPanel passwordPanel = new JPanel(new BorderLayout(10, 0));
@@ -106,7 +122,16 @@ public class LoginPanel extends JPanel {
             )
         );
 
+        passwordPanel.setPreferredSize(new Dimension(450, 55));
+
+        JPanel passwordWrapper = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+        passwordWrapper.setBackground(Color.WHITE);
+        passwordWrapper.add(passwordPanel);
+
         JPasswordField passwordField = new JPasswordField();
+        passwordField.setMaximumSize(
+                new Dimension(Integer.MAX_VALUE, 45)
+        );
         passwordField.setFont(new Font("Segoe UI", Font.PLAIN, 15));
         passwordField.setBorder(null);
         passwordField.setOpaque(false);
@@ -174,6 +199,17 @@ public class LoginPanel extends JPanel {
         accountPanel.add(userRadio);
         accountPanel.add(ownerRadio);
 
+        JPanel accountWrapper = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+        accountWrapper.setBackground(Color.WHITE);
+
+        JPanel accountContainer = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        accountContainer.setBackground(Color.WHITE);
+        accountContainer.setPreferredSize(new Dimension(450, 40));
+
+        accountContainer.add(accountPanel);
+        accountWrapper.add(accountContainer);
+
+
         // Login Button
         JButton loginButton = new JButton("Login");
         loginButton.setUI(new javax.swing.plaf.basic.BasicButtonUI());
@@ -181,11 +217,16 @@ public class LoginPanel extends JPanel {
         loginButton.setForeground(Color.WHITE);
         loginButton.setFont(new Font("Segoe UI", Font.BOLD, 16));
         loginButton.setBorder(BorderFactory.createEmptyBorder(12, 0, 12, 0));
+        loginButton.setPreferredSize(new Dimension(300, 45));
         loginButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
         loginButton.setOpaque(true);
         loginButton.setContentAreaFilled(true);
         loginButton.setBorderPainted(false);
         loginButton.setFocusPainted(false);
+
+        JPanel loginWrapper = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+        loginWrapper.setBackground(Color.WHITE);
+        loginWrapper.add(loginButton);
 
         loginButton.addActionListener( e -> {
             String email = emailField.getText().trim();
@@ -250,25 +291,6 @@ public class LoginPanel extends JPanel {
         });
 
 
-
-        JPanel dividerPanel = new JPanel(new GridLayout(1, 3, 10, 0));
-        dividerPanel.setBackground(Color.WHITE);
-
-        JSeparator leftLine = new JSeparator();
-        JLabel orLabel = new JLabel("OR");
-        JSeparator rightLine = new JSeparator();
-
-        leftLine.setForeground(new Color(200, 210, 225));
-        rightLine.setForeground(new Color(200, 210, 225));
-
-        orLabel.setForeground(new Color(107, 122, 144));
-        orLabel.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        orLabel.setHorizontalAlignment(JLabel.CENTER);
-
-        dividerPanel.add(leftLine);
-        dividerPanel.add(orLabel);
-        dividerPanel.add(rightLine);
-
         JPanel registerPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
         registerPanel.setBackground(Color.WHITE);
 
@@ -296,11 +318,10 @@ public class LoginPanel extends JPanel {
 
         // Add Components
         rightPanel.add(title);
-        rightPanel.add(emailPanel);
-        rightPanel.add(passwordPanel);
-        rightPanel.add(accountPanel);
-        rightPanel.add(loginButton);
-        rightPanel.add(dividerPanel);
+        rightPanel.add(emailWrapper);
+        rightPanel.add(passwordWrapper);
+        rightPanel.add(accountWrapper);
+        rightPanel.add(loginWrapper);
         rightPanel.add(registerPanel);
                 
     
@@ -308,11 +329,23 @@ public class LoginPanel extends JPanel {
 
 
         /*-------------------------------------------------------------*/
-        add(leftPanel,BorderLayout.WEST);
-        add(rightPanel,BorderLayout.CENTER);
-        
+        JSplitPane splitPane = new JSplitPane(
+                JSplitPane.HORIZONTAL_SPLIT,
+                leftPanel,
+                rightPanel
+        );
+
+        splitPane.setResizeWeight(0.4);
+        splitPane.setDividerSize(0);
+        splitPane.setEnabled(false);
+
+        add(splitPane, BorderLayout.CENTER);
+
         SwingUtilities.invokeLater(() -> {
-        requestFocusInWindow();
+            splitPane.setDividerLocation(0.4);
+        });
+        SwingUtilities.invokeLater(() -> {
+            requestFocusInWindow();
         });
 
     }

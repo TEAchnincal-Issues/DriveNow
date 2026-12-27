@@ -23,17 +23,26 @@ public class RegisterPanel extends JPanel {
         // Left Panel
         JPanel leftPanel = new JPanel(new BorderLayout());
         leftPanel.setBackground(new Color(11, 31, 58));
-        leftPanel.setPreferredSize(new Dimension(400, 600));
 
         ImageIcon carImageIcon = new ImageIcon("images/login_car.jpeg");
 
-        Image scaledImage = carImageIcon.getImage().getScaledInstance(
-                400, 600, Image.SCALE_SMOOTH
-        );
-
-        JLabel carLabel = new JLabel(new ImageIcon(scaledImage));
+        JLabel carLabel = new JLabel();
         carLabel.setHorizontalAlignment(JLabel.CENTER);
 
+        leftPanel.add(carLabel, BorderLayout.CENTER);
+
+        leftPanel.addComponentListener(new java.awt.event.ComponentAdapter() {
+            public void componentResized(java.awt.event.ComponentEvent e) {
+
+                Image scaledImage = carImageIcon.getImage().getScaledInstance(
+                        leftPanel.getWidth(),
+                        leftPanel.getHeight(),
+                        Image.SCALE_SMOOTH
+                );
+
+                carLabel.setIcon(new ImageIcon(scaledImage));
+            }
+        });
         leftPanel.add(carLabel, BorderLayout.CENTER);
 
         /*-------------------------------------------------------------------------------------------*/
@@ -179,8 +188,10 @@ public class RegisterPanel extends JPanel {
 
         // Create Account Button
         JButton registerButton = new JButton("Create Account");
-        registerButton.setMaximumSize(new Dimension(Integer.MAX_VALUE, 45));
-        registerButton.setAlignmentX(Component.LEFT_ALIGNMENT);
+        registerButton.setPreferredSize(new Dimension(300, 45));
+        registerButton.setMaximumSize(new Dimension(300, 45));
+        registerButton.setMinimumSize(new Dimension(300, 45));
+        registerButton.setAlignmentX(Component.CENTER_ALIGNMENT);
         registerButton.setFont(new Font("Segoe UI", Font.BOLD, 16));
         registerButton.setBackground(new Color(11, 53, 112));
         registerButton.setForeground(Color.WHITE);
@@ -188,6 +199,14 @@ public class RegisterPanel extends JPanel {
         registerButton.setOpaque(true);
         registerButton.setContentAreaFilled(true);
         registerButton.setBorderPainted(false);
+
+        JPanel buttonWrapper = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+        buttonWrapper.setBackground(Color.WHITE);
+
+        buttonWrapper.setMaximumSize(new Dimension(Integer.MAX_VALUE, 45));
+        buttonWrapper.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        buttonWrapper.add(registerButton);
 
 
         registerButton.addActionListener(e -> {
@@ -387,15 +406,27 @@ public class RegisterPanel extends JPanel {
         rightPanel.add(specificFieldsPanel);
         rightPanel.add(Box.createVerticalStrut(6));
 
-        rightPanel.add(registerButton);
+        rightPanel.add(buttonWrapper);
         rightPanel.add(Box.createVerticalStrut(4));
 
         rightPanel.add(loginLabel);
         /*-------------------------------------------------------------------------------------------------*/
-        add(leftPanel, BorderLayout.WEST);
-        add(rightPanel, BorderLayout.CENTER);
+        JSplitPane splitPane = new JSplitPane(
+                JSplitPane.HORIZONTAL_SPLIT,
+                leftPanel,
+                rightPanel
+        );
+
+        splitPane.setResizeWeight(0.4);
+        splitPane.setDividerSize(0);
+        splitPane.setEnabled(false);
+
+        add(splitPane, BorderLayout.CENTER);
         SwingUtilities.invokeLater(() -> {
-        requestFocusInWindow();
+            splitPane.setDividerLocation(0.4);
+        });
+        SwingUtilities.invokeLater(() -> {
+            requestFocusInWindow();
         });
     }
 
