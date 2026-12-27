@@ -1,4 +1,3 @@
-
 package ui.screens;
 import ui.App;
 import javax.swing.*;
@@ -470,9 +469,7 @@ public class RegisterPanel extends JPanel {
 
     try {
         conn.setAutoCommit(false);
-
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
-
             ps.setString(1, firstName);
             ps.setString(2, lastName);
             ps.setString(3, email);
@@ -515,14 +512,9 @@ public class RegisterPanel extends JPanel {
         conn.setAutoCommit(originalAutoCommit);
     }
 
-    JOptionPane.showMessageDialog(
-            this,
-            "Account created successfully! Your ID is: " + userId
-    );
-
+    JOptionPane.showMessageDialog( this, "Account created successfully! Your ID is: " );
     App.open(new LoginPanel(conn, ""));
 }
-
 
     private void registerOwner(
         String firstName,
