@@ -327,8 +327,6 @@ public class VehicleDetailsPanel extends JPanel {
         JPanel titleRow=new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         titleRow.setOpaque(false);
         titleRow.setAlignmentX(Component.LEFT_ALIGNMENT);
-        JLabel carIcon=loadIconLabel("images/icons/calendar.png", 26, 26);
-        if (carIcon.getIcon() != null) titleRow.add(carIcon);
         JLabel title=new JLabel("Book a vehicle");
         title.setFont(new Font(Theme.FAMILY, Font.BOLD, 28));
         title.setForeground(Theme.NAVY);
