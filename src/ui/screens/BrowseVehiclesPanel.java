@@ -403,8 +403,6 @@ public class BrowseVehiclesPanel extends JPanel {
     JLabel cityLbl = new JLabel(displayCity);
     cityLbl.setFont(new Font(Theme.FAMILY, Font.PLAIN, 12));
     cityLbl.setForeground(Theme.SUBTITLE);
-    cityLbl.setAlignmentX(Component.LEFT_ALIGNMENT);
-     cityLbl.setBorder(new EmptyBorder(2, 0, 2, 0));
     JPanel priceRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 4));
     priceRow.setOpaque(false);
     priceRow.setAlignmentX(Component.LEFT_ALIGNMENT);
